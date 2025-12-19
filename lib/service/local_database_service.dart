@@ -43,21 +43,42 @@ class LocalDatabaseService {
     final databasePath = await getDatabasesPath();
     final path = join(databasePath, 'local_database.db');
     final bool isMobile = Platform.isAndroid || Platform.isIOS;
-    return await openDatabase(path, version: 2,
-        onCreate: (Database db, int version) async {
-      await db.execute(RawSQLQueryUtils.createBooksSQLQuery);
-      await db.execute(RawSQLQueryUtils.createUserPreferenceSqlQuery);
 
-      if (isMobile || true) {
-        await db.execute(RawSQLQueryUtils.createBooksPositionSqlQuery);
-      }
-    });
+    // IMPORTANT: Increase version number when adding new tables
+    return await openDatabase(
+      path,
+      version: 2,
+      onCreate: (Database db, int version) async {
+        // This runs only for brand new users
+        await db.execute(RawSQLQueryUtils.createBooksSQLQuery);
+        await db.execute(RawSQLQueryUtils.createUserPreferenceSqlQuery);
+        if (isMobile || true) {
+          await db.execute(RawSQLQueryUtils.createBooksPositionSqlQuery);
+        }
+      },
+      onUpgrade: (Database db, int oldVersion, int newVersion) async {
+        // This runs for EXISTING users who update the app
+        developer
+            .log('Upgrading database from version $oldVersion to $newVersion');
+        if (oldVersion < 2) {
+          // Tables that didn't exist in version 1
+          await db.execute(RawSQLQueryUtils.createUserPreferenceSqlQuery);
+          await db.execute(RawSQLQueryUtils.createBooksPositionSqlQuery);
+        }
+        // Add more version migrations here as you release updates:
+        // if (oldVersion < 3) { ... }
+      },
+    );
   }
 
   Future<List<BooksModel>> getAll() async {
     try {
       final dbInstance = await instance.database;
-      final List<Map<String, dynamic>> maps = await dbInstance.query(tableName);
+      // Order by createdAt descending in SQL (faster than reversing in Dart)
+      final List<Map<String, dynamic>> maps = await dbInstance.query(
+        tableName,
+        orderBy: 'createdAt DESC',
+      );
       return listMapToMyBook(maps);
     } catch (e) {
       developer.log('Error getting all books: $e');
@@ -66,37 +87,32 @@ class LocalDatabaseService {
   }
 
   List<BooksModel> listMapToMyBook(List<Map<String, dynamic>> maps) {
-    return maps
-        .map((map) {
-          return BooksModel(
-            id: map['id'] as String,
-            isbn: map['isbn'] as String?,
-            bookTitle: map['bookTitle'] as String?,
-            description: map['description'] as String?,
-            code: map['code'] as String?,
-            bookUrl: map['bookUrl'] as String?,
-            thumbnail: map['thumbnail'] as String?,
-            language: map['language'] as String,
-            author: (map['author'] as String?)?.split(',') ?? [], // Deserialize
-            categories: (map['categories'] as String).split(','), // Deserialize
-            publisher: map['publisher'] as String?,
-            isActive: (map['isActive'] as int) == 1, // Convert to bool
-            createdAt: DateTime.parse(map['createdAt'] as String),
-            updatedAt: map['updatedAt'] != null
-                ? DateTime.parse(map['updatedAt'] as String)
-                : null,
-            publishedAt: map['publishedAt'] != null
-                ? DateTime.parse(map['publishedAt'] as String)
-                : null,
-            founded: (map['founded'] as int) == 1, // Convert to bool
-            editor: map['editor'] as String?,
-            moreImageUrl:
-                (map['moreImageUrl'] as String).split(','), // Deserialize
-          );
-        })
-        .toList()
-        .reversed
-        .toList(); // Reverse the list
+    return maps.map((map) {
+      return BooksModel(
+        id: map['id'] as String,
+        isbn: map['isbn'] as String?,
+        bookTitle: map['bookTitle'] as String?,
+        description: map['description'] as String?,
+        code: map['code'] as String?,
+        bookUrl: map['bookUrl'] as String?,
+        thumbnail: map['thumbnail'] as String?,
+        language: map['language'] as String,
+        author: (map['author'] as String?)?.split(',') ?? [], // Deserialize
+        categories: (map['categories'] as String).split(','), // Deserialize
+        publisher: map['publisher'] as String?,
+        isActive: (map['isActive'] as int) == 1, // Convert to bool
+        createdAt: DateTime.parse(map['createdAt'] as String),
+        updatedAt: map['updatedAt'] != null
+            ? DateTime.parse(map['updatedAt'] as String)
+            : null,
+        publishedAt: map['publishedAt'] != null
+            ? DateTime.parse(map['publishedAt'] as String)
+            : null,
+        founded: (map['founded'] as int) == 1, // Convert to bool
+        editor: map['editor'] as String?,
+        moreImageUrl: (map['moreImageUrl'] as String).split(','), // Deserialize
+      );
+    }).toList(); // Already sorted by SQL ORDER BY
   }
 
   Map<String, dynamic> bookToMap(BooksModel book) {

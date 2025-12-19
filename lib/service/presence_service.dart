@@ -1,38 +1,41 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 import '../utils/logger.dart';
 
-/// Service for managing user presence with debounced Firestore updates.
-/// Reduces write costs by batching updates (max 1 write per minute per user).
+/// Service for managing user presence using Firebase Realtime Database.
+/// Uses onDisconnect() to reliably handle app crashes and force-closes.
 class PresenceService with WidgetsBindingObserver {
-  final FirebaseFirestore _firestore;
-  final Duration _debounceInterval;
+  final FirebaseDatabase _database;
+  final String _presencePath = 'status';
 
-  Timer? _debounceTimer;
   String? _userId;
   bool _isOnline = false;
-  bool _pendingUpdate = false;
-  DateTime? _lastUpdateTime;
 
   PresenceService({
-    FirebaseFirestore? firestore,
-    Duration? debounceInterval,
-  })  : _firestore = firestore ?? FirebaseFirestore.instance,
-        _debounceInterval = debounceInterval ?? const Duration(seconds: 60);
+    FirebaseDatabase? database,
+    FirebaseFirestore? firestore, // Kept for backward compat if needed
+  }) : _database = database ?? FirebaseDatabase.instance;
 
   /// Initialize presence tracking for a user
   void initialize(String userId) {
     _userId = userId;
     WidgetsBinding.instance.addObserver(this);
 
+    // Set up onDisconnect BEFORE setting online status
+    final presenceRef = _database.ref('$_presencePath/$userId');
+    presenceRef.onDisconnect().set({
+      'isOnline': false,
+      'lastSeen': ServerValue.timestamp,
+    });
+
     // Set initial online status
     _setOnline();
 
-    log.i('PresenceService initialized for user: $userId');
+    log.i('PresenceService initialized for user: $userId (RTDB-based)');
   }
 
   @override
@@ -51,76 +54,42 @@ class PresenceService with WidgetsBindingObserver {
   }
 
   void _setOnline() {
-    if (_isOnline) return;
+    if (_isOnline || _userId == null) return;
     _isOnline = true;
-    _scheduleUpdate();
+
+    _database.ref('$_presencePath/$_userId').set({
+      'isOnline': true,
+      'lastSeen': ServerValue.timestamp,
+    });
+
+    log.d('Presence: User $_userId is now Online');
   }
 
   void _setOffline() {
-    if (!_isOnline) return;
+    if (!_isOnline || _userId == null) return;
     _isOnline = false;
-    // Immediate update for offline to ensure accuracy
-    _updatePresenceNow();
-  }
 
-  void _scheduleUpdate() {
-    if (_pendingUpdate) return;
+    _database.ref('$_presencePath/$_userId').set({
+      'isOnline': false,
+      'lastSeen': ServerValue.timestamp,
+    });
 
-    // Check if we need to debounce
-    if (_lastUpdateTime != null) {
-      final timeSinceLastUpdate = DateTime.now().difference(_lastUpdateTime!);
-      if (timeSinceLastUpdate < _debounceInterval) {
-        // Schedule for later
-        _pendingUpdate = true;
-        final remainingTime = _debounceInterval - timeSinceLastUpdate;
-        _debounceTimer?.cancel();
-        _debounceTimer = Timer(remainingTime, () {
-          _pendingUpdate = false;
-          _updatePresenceNow();
-        });
-        return;
-      }
-    }
-
-    // No debounce needed, update immediately
-    _updatePresenceNow();
-  }
-
-  Future<void> _updatePresenceNow() async {
-    if (_userId == null) return;
-
-    try {
-      final now = DateTime.now();
-      final formattedLastSeen = DateFormat('yyyy-MM-dd HH:mm').format(now);
-
-      await _firestore.collection('users').doc(_userId).update({
-        'isOnline': _isOnline,
-        'lastSeen': formattedLastSeen,
-      });
-
-      _lastUpdateTime = now;
-      log.d(
-          'Presence updated: isOnline=$_isOnline, lastSeen=$formattedLastSeen');
-    } catch (e) {
-      log.e('Failed to update presence', error: e);
-    }
+    log.d('Presence: User $_userId is now Offline');
   }
 
   /// Call when user logs out to cleanup and set offline
   Future<void> signOut() async {
     _isOnline = false;
-    _debounceTimer?.cancel();
-    _pendingUpdate = false;
 
     if (_userId != null) {
       try {
-        final formattedLastSeen =
-            DateFormat('yyyy-MM-dd HH:mm').format(DateTime.now());
-        await _firestore.collection('users').doc(_userId).update({
+        await _database.ref('$_presencePath/$_userId').set({
           'isOnline': false,
-          'lastSeen': formattedLastSeen,
+          'lastSeen': ServerValue.timestamp,
         });
-        log.i('Presence set to offline on signOut');
+        // Clear onDisconnect when manually signing out
+        await _database.ref('$_presencePath/$_userId').onDisconnect().cancel();
+        log.i('Presence set to offline on signOut (RTDB)');
       } catch (e) {
         log.e('Failed to update presence on signOut', error: e);
       }
@@ -132,6 +101,6 @@ class PresenceService with WidgetsBindingObserver {
   /// Dispose resources
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _debounceTimer?.cancel();
+    _userId = null;
   }
 }

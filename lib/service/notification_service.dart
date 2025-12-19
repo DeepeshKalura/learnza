@@ -23,6 +23,9 @@ class NotificationService {
   StreamSubscription<RemoteMessage>? _foregroundSubscription;
   StreamSubscription<String>? _tokenRefreshSubscription;
 
+  /// Set this when user opens a chat to prevent notification spam
+  String? currentChatId;
+
   NotificationService({FirebaseFirestore? firestore})
       : _firestore = firestore ?? FirebaseFirestore.instance;
 
@@ -93,12 +96,22 @@ class NotificationService {
   void _handleForegroundMessage(RemoteMessage message) {
     log.i('Foreground message: ${message.notification?.title}');
 
+    // Get the incoming chat/group ID
+    final incomingChatId =
+        message.data['chatRoomId'] ?? message.data['groupId'];
+
+    // Don't show notification if user is already in that chat
+    if (incomingChatId != null && incomingChatId == currentChatId) {
+      log.d('Skipping notification - user is already in chat: $incomingChatId');
+      return;
+    }
+
     final notification = message.notification;
     if (notification != null) {
       _showLocalNotification(
         title: notification.title ?? 'New Message',
         body: notification.body ?? '',
-        payload: message.data['chatRoomId'] ?? message.data['groupId'],
+        payload: incomingChatId,
       );
     }
   }

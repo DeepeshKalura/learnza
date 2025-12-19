@@ -8,7 +8,9 @@ from datetime import datetime
 import json
 import random
 import asyncio as _asyncio
-from firebase_functions import https_fn, firestore_fn
+import requests
+from bs4 import BeautifulSoup
+from firebase_functions import https_fn, firestore_fn, db_fn
 from firebase_admin import initialize_app, credentials, firestore, auth, storage, messaging
 
 from email_service import EmailService
@@ -300,4 +302,211 @@ def _remove_invalid_token(user_ids: list, invalid_token: str) -> None:
             print(f"Removed invalid token from user {user_id}")
         except Exception as e:  # pylint: disable=broad-exception-caught
             print(f"Failed to remove token from user {user_id}: {e}")
+
+
+@https_fn.on_call()
+def search_anna_archive(req: https_fn.CallableRequest) -> any:
+    """
+    Search books on Anna's Archive and return a list of books.
+    """
+    query = req.data.get("query")
+    content = req.data.get("content", "")
+    sort = req.data.get("sort", "")
+    file_type = req.data.get("fileType", "pdf")
+    enable_filters = req.data.get("enableFilters", True)
+
+    if not query:
+        raise https_fn.HttpsError(
+            code=https_fn.FunctionsErrorCode.INVALID_ARGUMENT,
+            message="The function must be called with a 'query' argument.",
+        )
+
+    base_url = "https://annas-archive.org"
+    search_query = query.replace(" ", "+")
+
+    if not enable_filters:
+        url = f"{base_url}/search?q={search_query}"
+    else:
+        url = f"{base_url}/search?index=&q={search_query}&content={content}&ext={file_type}&sort={sort}"
+
+    headers = {
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3770.100 Safari/537.36",
+    }
+
+    try:
+        response = requests.get(url, headers=headers, timeout=10)
+        response.raise_for_status()
+
+        soup = BeautifulSoup(response.text, "html.parser")
+        books_elements = soup.find_all("a", href=True)
+        book_list = []
+
+        for element in books_elements:
+            title_el = element.find("h3")
+            if not title_el:
+                continue
+
+            title = title_el.get_text(strip=True)
+            img_el = element.find("img")
+            thumbnail = img_el.get("src") if img_el else None
+            link = element.get("href")
+
+            author_el = element.find(
+                "div",
+                class_="max-lg:line-clamp-[2] lg:truncate leading-[1.2] lg:leading-[1.35] max-lg:text-sm italic",
+            )
+            author = author_el.get_text(strip=True) if author_el else "unknown"
+
+            publisher_el = element.find(
+                "div", class_="truncate leading-[1.2] lg:leading-[1.35] max-lg:text-xs"
+            )
+            publisher = (
+                publisher_el.get_text(strip=True) if publisher_el else "unknown"
+            )
+
+            info_el = element.find(
+                "div",
+                class_="line-clamp-[2] leading-[1.2] text-[10px] lg:text-xs text-gray-500",
+            )
+            info = info_el.get_text(strip=True) if info_el else ""
+
+            desc_el = element.find("div", class_="mb-1")
+            description = (
+                desc_el.get_text(strip=True).replace("description", "")
+                if desc_el
+                else ""
+            )
+
+            # Filter logic from Dart
+            valid_file = False
+            if info:
+                if not enable_filters:
+                    valid_file = any(
+                        ext in info.lower() for ext in ["pdf", "epub", "cbr", "cbz"]
+                    )
+                else:
+                    valid_file = file_type.lower() in info.lower()
+
+            if title and link and valid_file:
+                book_id = link.split("/")[-1]
+                book_list.append(
+                    {
+                        "id": book_id,
+                        "bookTitle": title,
+                        "author": author.split(","),
+                        "thumbnail": thumbnail,
+                        "bookUrl": base_url + link,
+                        "publisher": (
+                            publisher if publisher and publisher != "0" else "unknown"
+                        ),
+                        "language": "en",
+                        "isActive": True,
+                        "founded": True,
+                        "description": info,
+                    }
+                )
+
+        return {"books": book_list}
+
+    except Exception as e:
+        print(f"Error in search_anna_archive: {e}")
+        raise https_fn.HttpsError(
+            code=https_fn.FunctionsErrorCode.INTERNAL,
+            message=str(e),
+        )
+
+
+@https_fn.on_call()
+def get_anna_archive_download_url(req: https_fn.CallableRequest) -> any:
+    """
+    Get the slow download mirror URL for a given Anna's Archive book page.
+    """
+    url = req.data.get("url")
+    if not url:
+        raise https_fn.HttpsError(
+            code=https_fn.FunctionsErrorCode.INVALID_ARGUMENT,
+            message="The function must be called with a 'url' argument.",
+        )
+
+    base_url = "https://annas-archive.org"
+    headers = {
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3770.100 Safari/537.36",
+    }
+
+    try:
+        response = requests.get(url, headers=headers, timeout=10)
+        response.raise_for_status()
+
+        soup = BeautifulSoup(response.text, "html.parser")
+        main = soup.find("main", class_="main")
+        if not main:
+            return {"url": None, "description": " "}
+
+        desc_el = main.find("div", class_="mb-1")
+        description = (
+            desc_el.get_text(strip=True).replace("description", "")
+            if desc_el
+            else " "
+        )
+
+        ul_elements = main.find_all("ul", class_="list-inside mb-4 ml-1")
+        mirror = None
+
+        for ul in ul_elements:
+            anchors = ul.find_all("a", href=True)
+            for a in anchors:
+                href = a.get("href")
+                if href.startswith("/slow_download") and href.endswith("/2"):
+                    mirror = base_url + href
+                    break
+            if mirror:
+                break
+
+        return {
+            "url": mirror,
+            "description": description,
+        }
+
+    except Exception as e:
+        print(f"Error in get_anna_archive_download_url: {e}")
+        raise https_fn.HttpsError(
+            code=https_fn.FunctionsErrorCode.INTERNAL,
+            message=str(e),
+        )
+
+
+@db_fn.on_value_written(reference="status/{userId}")
+def sync_status_to_firestore(event: db_fn.Event[db_fn.Change[any]]) -> None:
+    """
+    Sync Realtime Database presence status to Firestore.
+    """
+    user_id = event.params["userId"]
+    data = event.data.after
+
+    if data is None:
+        return
+
+    is_online = data.get("isOnline", False)
+    last_seen_ts = data.get("lastSeen", 0)
+
+    # Convert timestamp to formatted string (matching Dart's DateFormat('yyyy-MM-dd HH:mm'))
+    if last_seen_ts:
+        # last_seen_ts is in milliseconds
+        dt_object = datetime.fromtimestamp(last_seen_ts / 1000)
+        formatted_last_seen = dt_object.strftime("%Y-%m-%d %H:%M")
+    else:
+        formatted_last_seen = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    try:
+        db.collection("users").document(user_id).update(
+            {
+                "isOnline": is_online,
+                "lastSeen": formatted_last_seen,
+            }
+        )
+        print(f"Synced presence for {user_id}: isOnline={is_online}")
+    except Exception as e:
+        print(f"Error syncing presence for {user_id}: {e}")
+
+
 

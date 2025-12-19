@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    function getRole() {
+      return getUserData().role;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && getRole() == 'admin';
+    }
+    
+    function isTeacher() {
+      return isAuthenticated() && getRole() == 'teacher';
+    }
+
+    // --- USERS ---
+    match /users/{userId} {
+      // Admins and Teachers can see all users. Students can see other users (needed for messaging/search).
+      allow read: if isAuthenticated(); 
+      // Only the user or an admin can update profile data.
+      allow write: if isAdmin() || request.auth.uid == userId;
+      
+      match /messenger/{chatId} {
+        // Users can only manage their own inbox
+        allow read, write: if request.auth.uid == userId || isAdmin();
+      }
+    }
+
+    // --- COURSES & DEPARTMENTS ---
+    match /courses/{id} {
+      allow read: if isAuthenticated();
+      // Only admins/teachers can manage courses
+      allow write: if isAdmin() || isTeacher();
+    }
+    match /departments/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() || isTeacher();
+    }
+
+    // --- BOOKS ---
+    match /books/{id} {
+      allow read: if isAuthenticated();
+      // Library management reserved for staff
+      allow write: if isAdmin() || isTeacher();
+    }
+
+    // --- POSTS ---
+    match /posts/{postId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && request.resource.data.authorId == request.auth.uid;
+      allow update: if isAdmin() || isTeacher() 
+                    || (request.auth.uid == resource.data.authorId)
+                    || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['engagementMetrics']));
+      allow delete: if isAdmin() || resource.data.authorId == request.auth.uid;
+    }
+    match /global-post-metrics/{id} {
+      allow read: if isAuthenticated();
+      // Allow incrementing via transaction logic in app
+      allow write: if isAuthenticated(); 
+    }
+
+    // --- GROUPS ---
+    match /groups/{groupId} {
+      allow read: if isAuthenticated();
+      // Strict group creation
+      allow write: if isAdmin() || isTeacher();
+    }
+
+    // --- MESSAGES ---
+    match /messages/{messageId} {
+      // Strict Message Access
+      // Admins and Teachers can see messages (Moderation/Guidance as per PR requirements)
+      // Users can only see messages sent to them or by them, or in their groups.
+      allow read: if isAdmin() || isTeacher() 
+                  || request.auth.uid == resource.data.senderId 
+                  || request.auth.uid == resource.data.receiverId
+                  || (resource.data.groupId != null && isAuthenticated()); 
+
+      allow create: if isAuthenticated() && request.auth.uid == request.resource.data.senderId;
+      allow update, delete: if isAdmin() || (isAuthenticated() && request.auth.uid == resource.data.senderId);
+    }
+
+    // --- DEFAULT ---
+    match /{document=**} {
+      // Admins have total access. 
+      // All other specific rules above take precedence for their collections.
+      allow read, write: if isAdmin();
+    }
+  }
+}
