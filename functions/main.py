@@ -8,8 +8,8 @@ from datetime import datetime
 import json
 import random
 import asyncio as _asyncio
-from firebase_functions import https_fn
-from firebase_admin import initialize_app, credentials, firestore, auth, storage
+from firebase_functions import https_fn, firestore_fn
+from firebase_admin import initialize_app, credentials, firestore, auth, storage, messaging
 
 from email_service import EmailService
 from model import UserModel as _UserModel, UserRole as _UserRole
@@ -181,3 +181,123 @@ def create_new_user_by_admin(request: https_fn.Request) -> https_fn.Response:
             status=500,
             content_type="application/json",
         )
+
+
+@firestore_fn.on_document_created(document="messages/{messageId}")
+def send_push_notification(
+    event: firestore_fn.Event[firestore_fn.DocumentSnapshot],
+) -> None:
+    """
+    Cloud Function triggered when a new message is created.
+    Sends FCM push notification to the recipient.
+    """
+    try:
+        message_data = event.data.to_dict()
+        if not message_data:
+            print("No message data found")
+            return
+
+        sender_id = message_data.get("senderId")
+        receiver_id = message_data.get("receiverId")
+        group_id = message_data.get("groupId")
+        content = message_data.get("content", "New message")
+
+        # Get sender info for notification title
+        sender_doc = db.collection("users").document(sender_id).get()
+        sender_name = "Someone"
+        if sender_doc.exists:
+            sender_data = sender_doc.to_dict()
+            sender_name = sender_data.get("fullName", "Someone")
+
+        # Determine recipients
+        recipient_ids = []
+        if receiver_id:
+            # Private message
+            recipient_ids = [receiver_id]
+        elif group_id:
+            # Group message - get all group members except sender
+            group_doc = db.collection("groups").document(group_id).get()
+            if group_doc.exists:
+                group_data = group_doc.to_dict()
+                members = group_data.get("members", [])
+                recipient_ids = [m for m in members if m != sender_id]
+
+        if not recipient_ids:
+            print("No recipients found")
+            return
+
+        # Collect FCM tokens from all recipients
+        all_tokens = []
+        for recipient_id in recipient_ids:
+            user_doc = db.collection("users").document(recipient_id).get()
+            if user_doc.exists:
+                user_data = user_doc.to_dict()
+                tokens = user_data.get("fcmTokens", [])
+                all_tokens.extend(tokens)
+
+        if not all_tokens:
+            print(f"No FCM tokens found for recipients: {recipient_ids}")
+            return
+
+        # Truncate message content for notification
+        notification_body = content[:100] + "..." if len(content) > 100 else content
+
+        # Build notification message
+        notification = messaging.Notification(
+            title=sender_name,
+            body=notification_body,
+        )
+
+        # Add data payload for navigation
+        data = {
+            "type": "new_message",
+            "senderId": sender_id,
+        }
+        if receiver_id:
+            data["chatRoomId"] = message_data.get("chatRoomId", "")
+        if group_id:
+            data["groupId"] = group_id
+
+        # Send to all tokens (batch up to 500)
+        for i in range(0, len(all_tokens), 500):
+            batch_tokens = all_tokens[i : i + 500]
+            multicast = messaging.MulticastMessage(
+                tokens=batch_tokens,
+                notification=notification,
+                data=data,
+            )
+            response = messaging.send_each_for_multicast(multicast)
+            print(
+                f"Sent {response.success_count}/{len(batch_tokens)} notifications successfully"
+            )
+
+            # Clean up invalid tokens
+            if response.failure_count > 0:
+                for idx, send_response in enumerate(response.responses):
+                    if not send_response.success:
+                        error = send_response.exception
+                        if error and hasattr(error, "code"):
+                            if error.code in [
+                                "messaging/invalid-registration-token",
+                                "messaging/registration-token-not-registered",
+                            ]:
+                                # Remove invalid token from user's fcmTokens
+                                invalid_token = batch_tokens[idx]
+                                _remove_invalid_token(recipient_ids, invalid_token)
+
+    except Exception as e:  # pylint: disable=broad-exception-caught
+        print(f"Error sending push notification: {e}")
+        print(traceback.format_exc())
+
+
+def _remove_invalid_token(user_ids: list, invalid_token: str) -> None:
+    """Remove an invalid FCM token from users' fcmTokens arrays."""
+    for user_id in user_ids:
+        try:
+            db.collection("users").document(user_id).update(
+                {"fcmTokens": firestore.ArrayRemove([invalid_token])}
+            )
+            print(f"Removed invalid token from user {user_id}")
+        except Exception as e:  # pylint: disable=broad-exception-caught
+            print(f"Failed to remove token from user {user_id}: {e}")
+

@@ -37,6 +37,8 @@ import 'providers/student_provider.dart';
 import 'providers/teacher_provider.dart';
 import 'router/app_routers.dart';
 import 'service/firebase_service.dart';
+import 'service/notification_service.dart';
+import 'service/presence_service.dart';
 import 'utils/logger.dart';
 import 'utils/theme.dart';
 
@@ -65,6 +67,10 @@ Future<void> main() async {
       log.i("Dependency Injector Initialized.");
       await di.injector.get<AppConfig>().setup();
       log.i("AppConfig Setup Complete.");
+
+      // Initialize notification service
+      await di.injector.get<NotificationService>().initialize();
+      log.i("NotificationService Initialized.");
 
       await SentryFlutter.init(
         (options) {
@@ -109,6 +115,8 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(
               create: (_) => AuthProvider(
                 di.injector.get<FirebaseService>(),
+                notificationService: di.injector.get<NotificationService>(),
+                presenceService: di.injector.get<PresenceService>(),
               ),
             ),
             ChangeNotifierProvider(

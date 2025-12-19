@@ -34,7 +34,10 @@ mixin _$UsersModel {
 
   /// Default must be a const, and you should parameterize the generic
   List<String> get blockedUsers;
-  List<String> get contactUsers; // Teaching
+  List<String> get contactUsers;
+
+  /// FCM tokens for push notifications (multi-device support)
+  List<String> get fcmTokens; // Teaching
   String? get courseId; // Future use
   String? get departmentId;
   List<String> get searchableKeywords; // Moderation
@@ -83,6 +86,7 @@ mixin _$UsersModel {
                 .equals(other.blockedUsers, blockedUsers) &&
             const DeepCollectionEquality()
                 .equals(other.contactUsers, contactUsers) &&
+            const DeepCollectionEquality().equals(other.fcmTokens, fcmTokens) &&
             (identical(other.courseId, courseId) ||
                 other.courseId == courseId) &&
             (identical(other.departmentId, departmentId) ||
@@ -117,6 +121,7 @@ mixin _$UsersModel {
         isOnline,
         const DeepCollectionEquality().hash(blockedUsers),
         const DeepCollectionEquality().hash(contactUsers),
+        const DeepCollectionEquality().hash(fcmTokens),
         courseId,
         departmentId,
         const DeepCollectionEquality().hash(searchableKeywords),
@@ -127,7 +132,7 @@ mixin _$UsersModel {
 
   @override
   String toString() {
-    return 'UsersModel(role: $role, title: $title, uid: $uid, email: $email, fullName: $fullName, address: $address, phoneNumber: $phoneNumber, profileImageURL: $profileImageURL, batch: $batch, motherName: $motherName, fatherName: $fatherName, lastSeen: $lastSeen, isActive: $isActive, isOnline: $isOnline, blockedUsers: $blockedUsers, contactUsers: $contactUsers, courseId: $courseId, departmentId: $departmentId, searchableKeywords: $searchableKeywords, banReason: $banReason, bannedById: $bannedById, createdAt: $createdAt)';
+    return 'UsersModel(role: $role, title: $title, uid: $uid, email: $email, fullName: $fullName, address: $address, phoneNumber: $phoneNumber, profileImageURL: $profileImageURL, batch: $batch, motherName: $motherName, fatherName: $fatherName, lastSeen: $lastSeen, isActive: $isActive, isOnline: $isOnline, blockedUsers: $blockedUsers, contactUsers: $contactUsers, fcmTokens: $fcmTokens, courseId: $courseId, departmentId: $departmentId, searchableKeywords: $searchableKeywords, banReason: $banReason, bannedById: $bannedById, createdAt: $createdAt)';
   }
 }
 
@@ -154,6 +159,7 @@ abstract mixin class $UsersModelCopyWith<$Res> {
       bool isOnline,
       List<String> blockedUsers,
       List<String> contactUsers,
+      List<String> fcmTokens,
       String? courseId,
       String? departmentId,
       List<String> searchableKeywords,
@@ -190,6 +196,7 @@ class _$UsersModelCopyWithImpl<$Res> implements $UsersModelCopyWith<$Res> {
     Object? isOnline = null,
     Object? blockedUsers = null,
     Object? contactUsers = null,
+    Object? fcmTokens = null,
     Object? courseId = freezed,
     Object? departmentId = freezed,
     Object? searchableKeywords = null,
@@ -262,6 +269,10 @@ class _$UsersModelCopyWithImpl<$Res> implements $UsersModelCopyWith<$Res> {
           ? _self.contactUsers
           : contactUsers // ignore: cast_nullable_to_non_nullable
               as List<String>,
+      fcmTokens: null == fcmTokens
+          ? _self.fcmTokens
+          : fcmTokens // ignore: cast_nullable_to_non_nullable
+              as List<String>,
       courseId: freezed == courseId
           ? _self.courseId
           : courseId // ignore: cast_nullable_to_non_nullable
@@ -310,6 +321,7 @@ class _UsersModel implements UsersModel {
       this.isOnline = false,
       final List<String> blockedUsers = const <String>[],
       final List<String> contactUsers = const <String>[],
+      final List<String> fcmTokens = const <String>[],
       this.courseId,
       this.departmentId,
       final List<String> searchableKeywords = const <String>[],
@@ -318,6 +330,7 @@ class _UsersModel implements UsersModel {
       required this.createdAt})
       : _blockedUsers = blockedUsers,
         _contactUsers = contactUsers,
+        _fcmTokens = fcmTokens,
         _searchableKeywords = searchableKeywords;
   factory _UsersModel.fromJson(Map<String, dynamic> json) =>
       _$UsersModelFromJson(json);
@@ -376,6 +389,18 @@ class _UsersModel implements UsersModel {
     if (_contactUsers is EqualUnmodifiableListView) return _contactUsers;
     // ignore: implicit_dynamic_type
     return EqualUnmodifiableListView(_contactUsers);
+  }
+
+  /// FCM tokens for push notifications (multi-device support)
+  final List<String> _fcmTokens;
+
+  /// FCM tokens for push notifications (multi-device support)
+  @override
+  @JsonKey()
+  List<String> get fcmTokens {
+    if (_fcmTokens is EqualUnmodifiableListView) return _fcmTokens;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_fcmTokens);
   }
 
 // Teaching
@@ -449,6 +474,8 @@ class _UsersModel implements UsersModel {
                 .equals(other._blockedUsers, _blockedUsers) &&
             const DeepCollectionEquality()
                 .equals(other._contactUsers, _contactUsers) &&
+            const DeepCollectionEquality()
+                .equals(other._fcmTokens, _fcmTokens) &&
             (identical(other.courseId, courseId) ||
                 other.courseId == courseId) &&
             (identical(other.departmentId, departmentId) ||
@@ -483,6 +510,7 @@ class _UsersModel implements UsersModel {
         isOnline,
         const DeepCollectionEquality().hash(_blockedUsers),
         const DeepCollectionEquality().hash(_contactUsers),
+        const DeepCollectionEquality().hash(_fcmTokens),
         courseId,
         departmentId,
         const DeepCollectionEquality().hash(_searchableKeywords),
@@ -493,7 +521,7 @@ class _UsersModel implements UsersModel {
 
   @override
   String toString() {
-    return 'UsersModel(role: $role, title: $title, uid: $uid, email: $email, fullName: $fullName, address: $address, phoneNumber: $phoneNumber, profileImageURL: $profileImageURL, batch: $batch, motherName: $motherName, fatherName: $fatherName, lastSeen: $lastSeen, isActive: $isActive, isOnline: $isOnline, blockedUsers: $blockedUsers, contactUsers: $contactUsers, courseId: $courseId, departmentId: $departmentId, searchableKeywords: $searchableKeywords, banReason: $banReason, bannedById: $bannedById, createdAt: $createdAt)';
+    return 'UsersModel(role: $role, title: $title, uid: $uid, email: $email, fullName: $fullName, address: $address, phoneNumber: $phoneNumber, profileImageURL: $profileImageURL, batch: $batch, motherName: $motherName, fatherName: $fatherName, lastSeen: $lastSeen, isActive: $isActive, isOnline: $isOnline, blockedUsers: $blockedUsers, contactUsers: $contactUsers, fcmTokens: $fcmTokens, courseId: $courseId, departmentId: $departmentId, searchableKeywords: $searchableKeywords, banReason: $banReason, bannedById: $bannedById, createdAt: $createdAt)';
   }
 }
 
@@ -522,6 +550,7 @@ abstract mixin class _$UsersModelCopyWith<$Res>
       bool isOnline,
       List<String> blockedUsers,
       List<String> contactUsers,
+      List<String> fcmTokens,
       String? courseId,
       String? departmentId,
       List<String> searchableKeywords,
@@ -558,6 +587,7 @@ class __$UsersModelCopyWithImpl<$Res> implements _$UsersModelCopyWith<$Res> {
     Object? isOnline = null,
     Object? blockedUsers = null,
     Object? contactUsers = null,
+    Object? fcmTokens = null,
     Object? courseId = freezed,
     Object? departmentId = freezed,
     Object? searchableKeywords = null,
@@ -629,6 +659,10 @@ class __$UsersModelCopyWithImpl<$Res> implements _$UsersModelCopyWith<$Res> {
       contactUsers: null == contactUsers
           ? _self._contactUsers
           : contactUsers // ignore: cast_nullable_to_non_nullable
+              as List<String>,
+      fcmTokens: null == fcmTokens
+          ? _self._fcmTokens
+          : fcmTokens // ignore: cast_nullable_to_non_nullable
               as List<String>,
       courseId: freezed == courseId
           ? _self.courseId

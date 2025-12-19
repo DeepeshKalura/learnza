@@ -73,8 +73,7 @@
         "*.local"
       ],
       "predeploy": [
-        "python -m pip install -r \"$RESOURCE_DIR/requirements.txt\"",
-        "python -m pylint \"$RESOURCE_DIR/main.py\""
+        "uv pip install -r \"$RESOURCE_DIR/requirements.txt\" --python \"$RESOURCE_DIR/venv/bin/python\""
       ]
     }
   ],

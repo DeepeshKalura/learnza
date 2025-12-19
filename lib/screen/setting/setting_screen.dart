@@ -81,7 +81,7 @@ class _SettingScreenState extends State<SettingScreen> {
                         onChanged: (bool value) async {
                           await userPreference.setDarkMode(value);
                         },
-                        activeColor: primaryColor,
+                        activeThumbColor: primaryColor,
                       ),
                     ),
                   ),

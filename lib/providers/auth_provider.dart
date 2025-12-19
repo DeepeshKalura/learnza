@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:learnza/model/app_enums.dart';
 import 'package:learnza/service/firebase_service.dart';
+import 'package:learnza/service/notification_service.dart';
+import 'package:learnza/service/presence_service.dart';
 import 'package:uuid/uuid.dart';
 
 import '../model/users/users_model.dart';
@@ -26,8 +28,14 @@ List<String> _generateSearchKeywords(String text) {
 
 class AuthProvider extends ChangeNotifier {
   final FirebaseService firebaseService;
+  final NotificationService? notificationService;
+  final PresenceService? presenceService;
 
-  AuthProvider(this.firebaseService);
+  AuthProvider(
+    this.firebaseService, {
+    this.notificationService,
+    this.presenceService,
+  });
 
   UsersModel? _user;
 
@@ -92,6 +100,12 @@ class AuthProvider extends ChangeNotifier {
 
       await getUser(userCredential.user!.uid);
 
+      // Initialize presence and notifications
+      if (_user != null) {
+        presenceService?.initialize(_user!.uid);
+        await notificationService?.getAndSaveToken(_user!.uid);
+      }
+
       return _user;
     } catch (e, s) {
       log.e("Login failed for email: $email", error: e, stackTrace: s);
@@ -104,6 +118,13 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> logout() async {
     log.i("User logging out: ${_user?.email}");
+
+    // Cleanup presence and notification tokens
+    if (_user != null) {
+      await presenceService?.signOut();
+      await notificationService?.removeToken(_user!.uid);
+    }
+
     await firebaseService.auth.signOut();
     _user = null;
     notifyListeners();
