@@ -83,11 +83,13 @@ class AuthProvider extends ChangeNotifier {
 
   Future<UsersModel?> login(String email, String password) async {
     log.i("Login attempt for email: $email");
+    bool signedIn = false;
     try {
       isLoading = true;
       notifyListeners();
       final UserCredential userCredential = await firebaseService.auth
           .signInWithEmailAndPassword(email: email, password: password);
+      signedIn = true;
 
       if (userCredential.user == null) {
         throw FirebaseAuthException(
@@ -109,6 +111,18 @@ class AuthProvider extends ChangeNotifier {
       return _user;
     } catch (e, s) {
       log.e("Login failed for email: $email", error: e, stackTrace: s);
+      // Auth succeeded but a later step failed: roll back the Firebase
+      // session so the next launch does not retry the same failing
+      // profile load with a trapped session. Rollback failure must not
+      // mask the original error.
+      if (signedIn) {
+        try {
+          await firebaseService.auth.signOut();
+          _user = null;
+        } catch (se, ss) {
+          log.e("Rollback signOut failed", error: se, stackTrace: ss);
+        }
+      }
       rethrow;
     } finally {
       isLoading = false;
