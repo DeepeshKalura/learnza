@@ -292,13 +292,19 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> forgotPassword(String email) async {
+    if (isLoading) return;
     log.i("Sending password reset email to: $email");
+    isLoading = true;
+    notifyListeners();
     try {
       await firebaseService.auth.sendPasswordResetEmail(email: email);
       log.i("Password reset email sent successfully.");
     } catch (e, s) {
       log.e("Failed to send password reset email", error: e, stackTrace: s);
       rethrow;
+    } finally {
+      isLoading = false;
+      notifyListeners();
     }
   }
 }
