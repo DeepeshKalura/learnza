@@ -12,7 +12,9 @@ class PostsStateProvider extends ChangeNotifier {
   String? error;
 
   Future<void> getPaginationPosts() async {
-    await di.injector<PostProvider>().getPosts();
+    // NOTE: no discarded prefetch call here — getPosts() advances the
+    // pagination cursor on every call, so an extra call silently skips
+    // the newest page.
     try {
       isLoading = true;
       notifyListeners();
