@@ -75,9 +75,13 @@ Future<void> main() async {
       await SentryFlutter.init(
         (options) {
           options.dsn = di.injector.get<AppConfig>().sentryDnsUrl;
-          options.tracesSampleRate = 1.0;
-          options.profilesSampleRate = 1.0;
-          options.sendDefaultPii = true;
+          // 100% capture in debug (dev device); 10% in release so prod
+          // event volume/cost drops ~90%. Profiles only attach to
+          // sampled transactions. PII stays off explicitly (SDK default)
+          // so user/IP/device data is not shipped to a third party.
+          options.tracesSampleRate = kReleaseMode ? 0.1 : 1.0;
+          options.profilesSampleRate = kReleaseMode ? 0.1 : 1.0;
+          options.sendDefaultPii = false;
         },
         appRunner: () => runApp(
           SentryWidget(
