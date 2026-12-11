@@ -10,7 +10,7 @@ import '../utils/raw_sql_query_utils.dart';
 
 class LocalDatabaseService {
   static final LocalDatabaseService instance = LocalDatabaseService._internal();
-  static Database? _database;
+  static Future<Database>? _databaseFuture;
   LocalDatabaseService._internal();
   String tableName = 'books';
   String userpreferenceTableName = 'userpreference';
@@ -31,12 +31,17 @@ class LocalDatabaseService {
     }
   }
 
-  Future<Database> get database async {
-    if (_database != null) {
-      return _database!;
-    }
-    _database = await _initDatabase();
-    return _database!;
+  Future<Database> get database {
+    // Memoize the future so concurrent first accesses share one open;
+    // clear it on failure so a later call can retry.
+    return _databaseFuture ??= () async {
+      try {
+        return await _initDatabase();
+      } catch (e, s) {
+        _databaseFuture = null;
+        Error.throwWithStackTrace(e, s);
+      }
+    }();
   }
 
   Future<Database> _initDatabase() async {
@@ -316,7 +321,7 @@ class LocalDatabaseService {
     try {
       final dbInstance = await instance.database;
       final List<Map<String, dynamic>> maps = await dbInstance.query(
-        tableName,
+        userpreferenceTableName,
         where: 'id = ?',
         whereArgs: [defaultId],
       );
@@ -325,7 +330,7 @@ class LocalDatabaseService {
         await initializePreferences();
         return "en";
       }
-      return maps.first['language'];
+      return maps.first['language'] as String? ?? 'en';
     } catch (e) {
       developer.log('Error getting language: $e');
       rethrow;
