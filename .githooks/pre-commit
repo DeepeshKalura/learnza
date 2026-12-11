@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Tracked pre-commit hook. Install once per clone:
+#   dart run tool/setup_git_hooks.dart
+# (sets core.hooksPath=.githooks). Scoped to staged Dart files only:
+# format them, re-stage, then analyze them. No whole-tree fixes, no tests
+# (full/targeted tests run manually per AGENTS.md or in CI).
+# Note: formatting applies to whole staged files, so partially-staged
+# files will sweep their unstaged hunks into the commit.
+set -euo pipefail
+
+mapfile -d '' staged < <(git diff --cached --name-only -z --diff-filter=ACM -- '*.dart')
+if [ ${#staged[@]} -eq 0 ]; then
+  echo "ℹ️ No staged Dart files."
+  exit 0
+fi
+
+echo "🖋️ Formatting staged Dart files..."
+dart format "${staged[@]}"
+git add -- "${staged[@]}"
+
+echo "📊 Analyzing staged Dart files..."
+dart analyze "${staged[@]}"
+
+echo "✅ Pre-commit checks passed (analyze only; tests run in CI)."
