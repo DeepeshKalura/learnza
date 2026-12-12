@@ -66,13 +66,13 @@ class _AnnaWebViewScreenState extends State<AnnaWebViewScreen> {
                     if (downloadLink != null && downloadLink.isNotEmpty) {
                       log("Download link: $downloadLink");
 
-                      Future.delayed(const Duration(milliseconds: 40), () {
-                        context.pushReplacementNamed(AppUrls.downloadBookScreen,
-                            extra: {
-                              'bookUrl': downloadLink,
-                              'book': widget.book,
-                            });
-                      });
+                      await Future.delayed(const Duration(milliseconds: 40));
+                      if (!context.mounted) return;
+                      context.pushReplacementNamed(AppUrls.downloadBookScreen,
+                          extra: {
+                            'bookUrl': downloadLink,
+                            'book': widget.book,
+                          });
                     } else {
                       debugPrint("Download link not found.");
                     }

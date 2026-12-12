@@ -265,10 +265,14 @@ class AppRouters {
             path: '/search',
             name: AppUrls.searchBooksStudentScreen,
             builder: (context, state) {
-              var args = state.extra! as Map<String, dynamic>;
+              // Degrade instead of crashing: the screen already renders
+              // its own empty state for an empty book list.
+              final extra = state.extra;
+              final query = extra is Map ? extra['searchQuery'] : null;
+              final books = extra is Map ? extra['books'] : null;
               return SearchBookStudentScreen(
-                searchQuery: args["searchQuery"] as String,
-                books: args["books"] as List<BooksModel>,
+                searchQuery: query is String ? query : 'Search',
+                books: books is List<BooksModel> ? books : const <BooksModel>[],
               );
             },
           ),
@@ -298,11 +302,23 @@ class AppRouters {
             path: '/course-book-list',
             name: AppUrls.courseBookListScreen,
             builder: (context, state) {
-              var args = state.extra! as Map<String, dynamic>;
-              return CourseBookListScreen(
-                course: args['course'] as CoursesModel,
-                year: args['year'] as int,
-              );
+              final extra = state.extra;
+              final course = extra is Map ? extra['course'] : null;
+              final year = extra is Map ? extra['year'] : null;
+              if (course is! CoursesModel || year is! int) {
+                return const Scaffold(
+                  body: Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        'This course is no longer available. Open it from the Library.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                );
+              }
+              return CourseBookListScreen(course: course, year: year);
             },
           ),
           GoRoute(

@@ -31,7 +31,9 @@ class CloudFunctionsService {
         }),
       );
 
-      if (response.statusCode == 200) {
+      // functions/main.py create_new_user_by_admin returns 201 on success
+      // (400/405/500 on errors) - accept the 2xx range, not just 200.
+      if (response.statusCode >= 200 && response.statusCode < 300) {
         final data = json.decode(response.body);
         return {'success': true, 'data': data};
       } else {

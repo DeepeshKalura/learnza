@@ -95,26 +95,30 @@ class _SettingScreenState extends State<SettingScreen> {
               // Language Settings Card
 
               Consumer<UserPreferenceProvider>(
-                builder: (context, userPreference, _) => _buildSettingsCard(
-                  icon: LucideIcons.languages,
-                  title: localizations?.languagePreferencesCardTitle ??
-                      'Language Preferences',
-                  children: [
-                    ...userPreference.languages.map(
-                      (language) => _buildSettingsTile(
-                        icon: LucideIcons.globe,
-                        title: language,
-                        trailing: Radio<String>(
-                          value: language,
-                          groupValue: userPreference.currentLanguage,
-                          onChanged: (String? value) async {
-                            await userPreference.setLanguage(value!);
-                          },
-                          activeColor: primaryColor,
+                builder: (context, userPreference, _) => RadioGroup<String>(
+                  groupValue: userPreference.currentLanguage,
+                  onChanged: (String? value) async {
+                    if (value != null) {
+                      await userPreference.setLanguage(value);
+                    }
+                  },
+                  child: _buildSettingsCard(
+                    icon: LucideIcons.languages,
+                    title: localizations?.languagePreferencesCardTitle ??
+                        'Language Preferences',
+                    children: [
+                      ...userPreference.languages.map(
+                        (language) => _buildSettingsTile(
+                          icon: LucideIcons.globe,
+                          title: language,
+                          trailing: Radio<String>(
+                            value: language,
+                            activeColor: primaryColor,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 16),

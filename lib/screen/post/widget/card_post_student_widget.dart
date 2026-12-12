@@ -58,21 +58,24 @@ class CardPostStudentWidget extends StatelessWidget {
   }
 
   void _sharePost(BuildContext context) {
+    // Capture the share anchor synchronously, before the delay: this
+    // StatelessWidget has no `mounted`, and context must not cross the
+    // async gap.
+    final box = context.findRenderObject() as RenderBox?;
+    final sharePositionOrigin =
+        box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+
     // A slight delay to give visual feedback before the share sheet appears
     Future.delayed(const Duration(milliseconds: 100), () {
       final String textToShare =
           'Check out this post on e-Shadananda:\n\n*${post.title}*\n\n${post.content}';
-
-      // This gets the position of the share button to anchor the share sheet on iPad.
-      final box = context.findRenderObject() as RenderBox?;
 
       SharePlus.instance.share(
         ShareParams(
           text: textToShare,
           title: 'Share Post',
           subject: post.title,
-          sharePositionOrigin:
-              box != null ? box.localToGlobal(Offset.zero) & box.size : null,
+          sharePositionOrigin: sharePositionOrigin,
         ),
       );
     });

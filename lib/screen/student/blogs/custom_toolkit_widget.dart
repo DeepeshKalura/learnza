@@ -49,10 +49,13 @@ class _CustomQuillToolbarState extends State<CustomQuillToolbar> {
   }
 
   bool _isAttributeActive(Attribute attribute) {
+    // attributes is Map<String, Attribute>: key must be attribute.key.
+    // Passing the Attribute object always returned false (wrong-type
+    // key), so formatting buttons never showed their active state.
     return widget.controller
         .getSelectionStyle()
         .attributes
-        .containsKey(attribute);
+        .containsKey(attribute.key);
   }
 
   @override
