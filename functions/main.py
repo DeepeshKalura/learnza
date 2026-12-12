@@ -6,7 +6,7 @@ Handles HTTP requests and Firebase service initialization.
 import traceback
 from datetime import datetime
 import json
-import random
+import secrets
 import asyncio as _asyncio
 import requests
 from bs4 import BeautifulSoup
@@ -76,10 +76,12 @@ def create_new_user_by_admin(request: https_fn.Request) -> https_fn.Response:
         email = request_data.get("email")
         full_name = request_data.get("fullName")
         role = request_data.get("role")
+        # CSPRNG: this is the real login credential (created + emailed below)
         password = "".join(
-            random.choices(
-                "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", k=10
+            secrets.choice(
+                "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
             )
+            for _ in range(10)
         )
         profile_image_url = request_data.get("profileImageURL")
         phone_number = request_data.get("phoneNumber")

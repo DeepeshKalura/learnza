@@ -71,37 +71,43 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
     try {
       final String groupId = const Uuid().v4();
 
-      if (_groupsProvider.groupAvatarImage != null) {
-        String imageUrl = await _groupsProvider.uploadGroupImage(
-            _groupsProvider.groupAvatarImage!, groupId);
-
-        final newGroup = GroupsModel(
-          id: groupId,
-          name: _groupNameController.text.trim(),
-          description: _groupDescriptionController.text.trim(),
-          members: [
-            GroupMember(
-              id: currentUser.uid,
-              role: GroupRole.admin,
-            ),
-          ],
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
-          privacy: _selectedPrivacy,
-          imageUrl: imageUrl,
-        );
-
-        await _groupsProvider.createGroup(newGroup);
+      // Avatar is optional: upload only when present, but always
+      // create the group (previously no-avatar creation silently did
+      // nothing while still showing the success toast).
+      final avatar = _groupsProvider.groupAvatarImage;
+      String? imageUrl;
+      if (avatar != null) {
+        imageUrl = await _groupsProvider.uploadGroupImage(avatar, groupId);
       }
+
+      final newGroup = GroupsModel(
+        id: groupId,
+        name: _groupNameController.text.trim(),
+        description: _groupDescriptionController.text.trim(),
+        members: [
+          GroupMember(
+            id: currentUser.uid,
+            role: GroupRole.admin,
+          ),
+        ],
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+        privacy: _selectedPrivacy,
+        imageUrl: imageUrl,
+      );
+
+      await _groupsProvider.createGroup(newGroup);
+      // Capture before _resetForm clears the controller.
+      final createdName = _groupNameController.text.trim();
       _resetForm();
-      if (mounted) {
-        context.pop();
-        _showSuccessSnackBar(
-          context,
-          "Group ${_groupNameController.text} created successfully",
-        );
-      }
+      if (!mounted) return;
+      context.pop();
+      _showSuccessSnackBar(
+        context,
+        'Group $createdName created successfully',
+      );
     } catch (e) {
+      if (!mounted) return;
       _showErrorSnackBar(
         context,
         'Failed to create group: ${e.toString()}',
