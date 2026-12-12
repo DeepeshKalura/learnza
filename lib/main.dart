@@ -49,6 +49,20 @@ Future<void> main() async {
     Sentry.captureException(details.exception, stackTrace: details.stack);
   };
 
+  // runApp is only reached inside SentryFlutter.init's appRunner below.
+  // If Firebase/DI/config/notification init throws first, nothing was
+  // ever drawn: permanent blank screen. The fallback shows a plain
+  // error screen instead (provider/DI/router-free - those may be
+  // exactly what failed). Flag set before runApp prevents double-runApp
+  // if SentryFlutter.init throws after appRunner already ran.
+  var startupAppStarted = false;
+  void runStartupFallback() {
+    if (startupAppStarted) return;
+    startupAppStarted = true;
+    WidgetsFlutterBinding.ensureInitialized();
+    runApp(const _StartupErrorApp());
+  }
+
   runZonedGuarded(() async {
     try {
       log.i("--- Application Starting ---");
@@ -83,23 +97,55 @@ Future<void> main() async {
           options.profilesSampleRate = kReleaseMode ? 0.1 : 1.0;
           options.sendDefaultPii = false;
         },
-        appRunner: () => runApp(
-          SentryWidget(
-            child: const MyApp(),
-          ),
-        ),
+        appRunner: () {
+          startupAppStarted = true;
+          runApp(
+            SentryWidget(
+              child: const MyApp(),
+            ),
+          );
+        },
       );
       log.i("Sentry Initialized. Running app.");
     } catch (e, stackTrace) {
       log.f("FATAL: Error during app initialization",
           error: e, stackTrace: stackTrace);
       Sentry.captureException(e, stackTrace: stackTrace);
+      runStartupFallback();
     }
   }, (error, stackTrace) {
     log.f("FATAL: Uncaught error in zoned guard",
         error: error, stackTrace: stackTrace);
     Sentry.captureException(error, stackTrace: stackTrace);
+    runStartupFallback();
   });
+}
+
+/// Bare error screen shown when app initialization fails before the
+/// real app can start. Deliberately dependency-free (no providers, DI,
+/// router, l10n, or ScreenUtil) and shows no raw exception text -
+/// detail stays in the local log / Sentry.
+class _StartupErrorApp extends StatelessWidget {
+  const _StartupErrorApp();
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Learnza could not start. Please close and reopen the app. '
+              'If this keeps happening, contact support.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class MyApp extends StatelessWidget {

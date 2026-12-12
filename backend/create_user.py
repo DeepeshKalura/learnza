@@ -235,7 +235,6 @@ async def create_teacher():
             # print(teacher.model_dump_json())
             password = create_random_password()
             print(f"avatar is {avator}")
-            print(f"password is {password}")
 
 
             auth.create_user(
@@ -311,7 +310,6 @@ async def create_student():
             # print(teacher.model_dump_json())
             password = create_random_password()
             print(f"avatar is {avator}")
-            print(f"password is {password}")
 
 
             auth.create_user(
