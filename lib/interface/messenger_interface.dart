@@ -28,7 +28,10 @@ class MessengerInterface {
 
   String? get lastSeen => isGroup ? null : (source as UsersModel).lastSeen;
 
-  bool isUserBlocked(String userId) =>
+  /// True if the peer (source) has blocked [userId].
+  /// NOT "I blocked the peer" - that is
+  /// `AuthProvider.user.blockedUsers.contains(peerId)`.
+  bool hasBlockedUser(String userId) =>
       isGroup ? false : (source as UsersModel).blockedUsers.contains(userId);
 
   // Helper method to get the appropriate tag for Hero animations
