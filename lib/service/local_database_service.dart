@@ -52,7 +52,7 @@ class LocalDatabaseService {
     // IMPORTANT: Increase version number when adding new tables
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: (Database db, int version) async {
         // This runs only for brand new users
         await db.execute(RawSQLQueryUtils.createBooksSQLQuery);
@@ -67,9 +67,17 @@ class LocalDatabaseService {
           'Upgrading database from version $oldVersion to $newVersion',
         );
         if (oldVersion < 2) {
-          // Tables that didn't exist in version 1
-          await db.execute(RawSQLQueryUtils.createUserPreferenceSqlQuery);
+          // Tables that didn't exist in version 1. Use the V2 shape
+          // here: the <3 block below adds notificationsEnabled via
+          // ALTER, so creating the v3 shape here would double-apply.
+          await db.execute(RawSQLQueryUtils.createUserPreferenceSqlQueryV2);
           await db.execute(RawSQLQueryUtils.createBooksPositionSqlQuery);
+        }
+        if (oldVersion < 3) {
+          await db.execute(
+            'ALTER TABLE userpreference '
+            'ADD COLUMN notificationsEnabled INTEGER DEFAULT 1',
+          );
         }
         // Add more version migrations here as you release updates:
         // if (oldVersion < 3) { ... }
@@ -283,6 +291,7 @@ class LocalDatabaseService {
           'id': defaultId,
           'darkMode': 0,
           'language': 'en',
+          'notificationsEnabled': 1,
         });
       }
     } catch (e) {
@@ -343,6 +352,52 @@ class LocalDatabaseService {
       );
     } catch (e) {
       developer.log('Error setting dark theme: $e');
+      rethrow;
+    }
+  }
+
+  /// Per-device notification pref. NEVER throws: callers include the
+  /// login rollback path, where a throw would sign the user back out.
+  /// Fail-open (true) = today's behaviour on any DB error/missing row.
+  Future<bool> areNotificationsEnabled() async {
+    try {
+      final dbInstance = await instance.database;
+      final List<Map<String, dynamic>> maps = await dbInstance.query(
+        userpreferenceTableName,
+        where: 'id = ?',
+        whereArgs: [defaultId],
+      );
+      if (maps.isEmpty) {
+        await initializePreferences();
+        return true;
+      }
+      return maps.first['notificationsEnabled'] != 0;
+    } catch (e, s) {
+      developer.log(
+        'Error getting notifications enabled',
+        error: e,
+        stackTrace: s,
+      );
+      return true;
+    }
+  }
+
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    try {
+      final dbInstance = await instance.database;
+      await dbInstance.update(
+        userpreferenceTableName,
+        {'notificationsEnabled': enabled ? 1 : 0},
+        where: 'id = ?',
+        whereArgs: [defaultId],
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    } catch (e, s) {
+      developer.log(
+        'Error setting notifications enabled',
+        error: e,
+        stackTrace: s,
+      );
       rethrow;
     }
   }

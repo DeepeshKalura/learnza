@@ -7,6 +7,7 @@ import 'package:learnza/service/notification_service.dart';
 import 'package:learnza/service/presence_service.dart';
 
 import '../model/users/users_model.dart';
+import '../service/local_database_service.dart';
 import '../utils/logger.dart';
 
 class AuthProvider extends ChangeNotifier {
@@ -124,10 +125,17 @@ class AuthProvider extends ChangeNotifier {
 
       await getUser(userCredential.user!.uid);
 
-      // Initialize presence and notifications
+      // Initialize presence and notifications. areNotificationsEnabled
+      // never throws (fail-open), so this cannot trip the rollback.
       if (_user != null) {
         presenceService?.initialize(_user!.uid);
-        await notificationService?.getAndSaveToken(_user!.uid);
+        if (await LocalDatabaseService.instance.areNotificationsEnabled()) {
+          await notificationService?.getAndSaveToken(_user!.uid);
+        } else {
+          log.i(
+            'Notifications disabled on this device; skipping FCM token save',
+          );
+        }
       }
 
       return _user;

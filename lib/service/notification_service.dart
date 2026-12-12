@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../utils/logger.dart';
+import 'local_database_service.dart';
 
 /// Top-level handler for background messages (required by FCM)
 @pragma('vm:entry-point')
@@ -43,7 +44,7 @@ class NotificationService {
 
     // Setup foreground message handler
     _foregroundSubscription = FirebaseMessaging.onMessage.listen(
-      _handleForegroundMessage,
+      (message) => unawaited(_handleForegroundMessage(message)),
     );
 
     log.i('NotificationService initialized');
@@ -98,8 +99,16 @@ class NotificationService {
     log.i('Notification permission status: ${settings.authorizationStatus}');
   }
 
-  void _handleForegroundMessage(RemoteMessage message) {
+  Future<void> _handleForegroundMessage(RemoteMessage message) async {
     log.i('Foreground message: ${message.notification?.title}');
+
+    // Belt-and-braces for persisted-session cold starts (no login gate
+    // runs): never throws, fail-open. Primary off-switch is token
+    // removal; tray-delivered background pushes can't be gated here.
+    if (!await LocalDatabaseService.instance.areNotificationsEnabled()) {
+      log.d('Skipping foreground notification: disabled on this device');
+      return;
+    }
 
     // Get the incoming chat/group ID
     final incomingChatId =

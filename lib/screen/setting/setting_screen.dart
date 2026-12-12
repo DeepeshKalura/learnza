@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:learnza/l10n/app_localizations.dart';
+import 'package:learnza/locator/injector.dart' as di;
 import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -9,6 +10,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/state/settings/settings_state_provider.dart';
 import '../../providers/state/user_preference_provider.dart';
 import '../../router/app_urls.dart';
+import '../../service/notification_service.dart';
 import '../../utils/theme.dart';
 
 class SettingScreen extends StatefulWidget {
@@ -19,7 +21,6 @@ class SettingScreen extends StatefulWidget {
 }
 
 class _SettingScreenState extends State<SettingScreen> {
-  // bool _notificationsEnabled = true;
 
   @override
   Widget build(BuildContext context) {
@@ -58,21 +59,37 @@ class _SettingScreenState extends State<SettingScreen> {
                     localizations?.applicationSettingsCardTitle ??
                     'Application Settings',
                 children: [
-                  // TODO: Notification Settings (Future Feature) [PR#44]
-                  // _buildSettingsTile(
-                  //   icon: LucideIcons.bell,
-                  //   title: 'Notifications',
-                  //   subtitle: 'Receive updates and alerts',
-                  //   trailing: Switch(
-                  //     value: _notificationsEnabled,
-                  //     onChanged: (bool value) {
-                  //       setState(() {
-                  //         _notificationsEnabled = value;
-                  //       });
-                  //     },
-                  //     activeColor: primaryColor,
-                  //   ),
-                  // ),
+                  _buildSettingsTile(
+                    icon: LucideIcons.bell,
+                    title: 'Notifications',
+                    subtitle: 'Receive updates and alerts',
+                    trailing: Consumer<UserPreferenceProvider>(
+                      builder: (context, userPreference, child) => Switch(
+                        value: userPreference.notificationsEnabled,
+                        onChanged: (bool value) async {
+                          // Capture before await (logout pattern): no
+                          // context use across the gap. Persist first;
+                          // only touch the FCM token if the write stuck.
+                          final authProvider = context.read<AuthProvider>();
+                          final notificationService =
+                              di.injector.get<NotificationService>();
+                          await userPreference
+                              .setNotificationsEnabled(value);
+                          if (userPreference.notificationsEnabled != value) {
+                            return;
+                          }
+                          final uid = authProvider.user?.uid;
+                          if (uid == null) return;
+                          if (value) {
+                            await notificationService.getAndSaveToken(uid);
+                          } else {
+                            await notificationService.removeToken(uid);
+                          }
+                        },
+                        activeThumbColor: primaryColor,
+                      ),
+                    ),
+                  ),
                   _buildSettingsTile(
                     icon: LucideIcons.moon,
                     title: localizations?.darkModeTitle ?? 'Dark Mode',

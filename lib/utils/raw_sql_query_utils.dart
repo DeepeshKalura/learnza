@@ -37,6 +37,19 @@ CREATE TABLE bookposition (
 CREATE TABLE userpreference ( 
   id INTEGER PRIMARY KEY,
   darkMode INTEGER DEFAULT 0,
+  language TEXT DEFAULT 'en',
+  notificationsEnabled INTEGER DEFAULT 1
+);
+
+""";
+
+  // Pre-v3 shape of userpreference, used only by the onUpgrade <2 block
+  // (v1 installs create this shape, then the <3 ALTER adds the column).
+  static const String createUserPreferenceSqlQueryV2 = """
+
+CREATE TABLE userpreference ( 
+  id INTEGER PRIMARY KEY,
+  darkMode INTEGER DEFAULT 0,
   language TEXT DEFAULT 'en'
 );
 

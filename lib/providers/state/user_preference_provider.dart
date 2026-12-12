@@ -5,12 +5,14 @@ import '../../service/local_database_service.dart';
 class UserPreferenceProvider extends ChangeNotifier {
   final localDatabase = LocalDatabaseService.instance;
   bool _isDarkMode = false;
+  bool _notificationsEnabled = true;
   String _currentLanguage = 'en';
   bool _isInitialized = false;
 
   final List<String> languages = ['en', 'ne'];
 
   bool get isDarkMode => _isDarkMode;
+  bool get notificationsEnabled => _notificationsEnabled;
   String get currentLanguage => _currentLanguage;
   bool get isInitialized => _isInitialized;
 
@@ -22,12 +24,15 @@ class UserPreferenceProvider extends ChangeNotifier {
     try {
       await localDatabase.initializePreferences();
       _isDarkMode = await localDatabase.isDarkTheme();
+      _notificationsEnabled = await localDatabase.areNotificationsEnabled();
       _currentLanguage = await localDatabase.currentLanguage();
       _isInitialized = true;
       notifyListeners();
     } catch (e) {
       debugPrint('Error initializing preferences: $e');
       _isDarkMode = false;
+      // Asymmetric with darkMode: opt-out defaults to today's behaviour.
+      _notificationsEnabled = true;
       _currentLanguage = 'en';
       _isInitialized = true;
       notifyListeners();
@@ -42,6 +47,17 @@ class UserPreferenceProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       debugPrint('Error setting dark mode: $e');
+    }
+  }
+
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    if (_notificationsEnabled == enabled) return; // Avoid unnecessary updates
+    try {
+      await localDatabase.setNotificationsEnabled(enabled);
+      _notificationsEnabled = enabled;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error setting notifications enabled: $e');
     }
   }
 
