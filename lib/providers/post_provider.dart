@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:universal_io/io.dart';
 import 'package:uuid/uuid.dart';
 
+import '../model/app_enums.dart';
 import '../model/metrics/post_metrics.dart';
 import '../model/posts/posts_model.dart';
 import '../model/users/users_model.dart';
@@ -289,15 +290,32 @@ class PostProvider extends ChangeNotifier {
           .where('uid', whereIn: userIds)
           .get();
 
-      final usersMap = {
-        for (var doc in usersSnapshot.docs)
-          doc.id: UsersModel.fromJson(doc.data())
-      };
+      // Key by both doc id and the uid FIELD (query filters on uid;
+      // server writers set doc-id == uid today, but keying only by
+      // doc.id made any drift silently drop posts).
+      final usersMap = <String, UsersModel>{};
+      for (var doc in usersSnapshot.docs) {
+        final user = UsersModel.fromJson(doc.data());
+        usersMap[doc.id] = user;
+        usersMap[user.uid] = user;
+      }
 
       final postsWithUsers = <PostsModel, UsersModel>{};
       for (var post in posts) {
-        if (usersMap.containsKey(post.authorId)) {
-          postsWithUsers[post] = usersMap[post.authorId]!;
+        final author = usersMap[post.authorId];
+        if (author != null) {
+          postsWithUsers[post] = author;
+        } else {
+          // Keep the post visible with a placeholder author instead of
+          // silently vanishing from the feed (deleted/legacy authors).
+          developer.log('Warning: User not found for post ${post.id}');
+          postsWithUsers[post] = UsersModel(
+            role: UserRole.student,
+            uid: post.authorId,
+            email: '',
+            fullName: 'Unknown user',
+            createdAt: post.createdAt,
+          );
         }
       }
       return postsWithUsers;
