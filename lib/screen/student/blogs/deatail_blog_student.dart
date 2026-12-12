@@ -5,10 +5,15 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:intl/intl.dart';
 
 import '../../../model/posts/posts_model.dart';
+import '../../../model/users/users_model.dart';
 
 class DetailBlogStudentScreen extends StatefulWidget {
-  const DetailBlogStudentScreen({super.key, required this.post});
+  const DetailBlogStudentScreen({super.key, required this.post, this.author});
   final PostsModel post;
+
+  /// Resolved author when known (fetch-by-id route); falls back to the
+  /// raw authorId UID in the header when null (extra-object path).
+  final UsersModel? author;
 
   @override
   State<DetailBlogStudentScreen> createState() =>
@@ -85,7 +90,7 @@ class _DetailBlogStudentScreenState extends State<DetailBlogStudentScreen> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          widget.post.authorId,
+                          widget.author?.fullName ?? widget.post.authorId,
                           style: TextStyle(
                             color: Colors.grey[600],
                             fontSize: 14,

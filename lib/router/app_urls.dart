@@ -23,6 +23,7 @@ class AppUrls {
   static const String groupDetailStudentScreen = 'groupDetailStudentScreen';
   static const String groupMessageStudentScreen = 'groupMessageStudentScreen';
   static const String messageConsumerScreen = "messageConsumerScreen";
+  static const String postDetailByIdScreen = 'postDetailByIdScreen';
   // About
   static const String aboutScreen = 'aboutScreen';
   static const String studentUnionAboutScreen = 'studentUnionAboutScreen';

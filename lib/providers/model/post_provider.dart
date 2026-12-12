@@ -108,6 +108,20 @@ class PostProvider {
     }
   }
 
+  /// Single post by document id. Null when missing; errors are logged
+  /// and also return null. Used by the /student/post/:postId route.
+  Future<PostsModel?> getPostById(String postId) async {
+    try {
+      final doc =
+          await firebaseService.database.collection('posts').doc(postId).get();
+      if (!doc.exists || doc.data() == null) return null;
+      return PostsModel.fromJson(doc.data()!);
+    } catch (e, s) {
+      developer.log('Error fetching post by id', error: e, stackTrace: s);
+      return null;
+    }
+  }
+
   void resetPagination() {
     lastVisible = null;
   }

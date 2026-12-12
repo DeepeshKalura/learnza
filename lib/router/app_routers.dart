@@ -30,6 +30,7 @@ import '../screen/messenger/consumer_messenger_screen.dart';
 import '../screen/messenger/groups_student_screen.dart';
 import '../screen/messenger/search_messanger_screen.dart';
 import '../screen/messenger/widget/groups_details_screen.dart';
+import '../screen/post/post_detail_by_id_screen.dart';
 import '../screen/post/posts_screen.dart';
 import '../screen/setting/setting_screen.dart';
 import '../screen/student/blogs/deatail_blog_student.dart';
@@ -362,6 +363,21 @@ class AppRouters {
                 );
               }
               return ConsumerMessengerScreen(conversationId: conversationId);
+            },
+          ),
+          GoRoute(
+            path: "post/:postId",
+            name: AppUrls.postDetailByIdScreen,
+            builder: (context, state) {
+              final postId = state.pathParameters['postId']!;
+              // Extra-present path (future callers): render directly,
+              // no fetch. Extra-less (URL/refresh): fetch by id.
+              final extra = state.extra;
+              final post = extra is Map ? extra['post'] : null;
+              if (post is PostsModel) {
+                return DetailBlogStudentScreen(post: post);
+              }
+              return PostDetailByIdScreen(postId: postId);
             },
           )
         ],

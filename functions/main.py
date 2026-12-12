@@ -3,6 +3,7 @@ Firebase Cloud Functions module for Learnza application.
 Handles HTTP requests and Firebase service initialization.
 """
 
+import os
 import traceback
 from datetime import datetime
 import json
@@ -17,9 +18,24 @@ from email_service import EmailService
 from model import UserModel as _UserModel, UserRole as _UserRole
 from utils import create_random_avatar, generate_search_keywords
 
-cred = credentials.Certificate("serviceAccountKey.json")
-
-app = initialize_app(cred, {"storageBucket": "learnza.firebasestorage.app"})
+# Credential loading: prefer the local service-account file when present
+# (current local behavior, now __file__-anchored instead of CWD-relative);
+# otherwise fall back to Application Default Credentials (metadata server
+# on GCP / GOOGLE_APPLICATION_CREDENTIALS locally). Previously an absent
+# file crashed at import time, taking every function down. The fallback
+# branch only executes where the old code crashed, so it cannot regress a
+# working deploy. Backend scripts keep their local-file pattern (batch-15
+# plan: ADC there is an ops decision, out of scope).
+_key_path = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "serviceAccountKey.json"
+)
+if os.path.exists(_key_path):
+    app = initialize_app(
+        credentials.Certificate(_key_path),
+        {"storageBucket": "learnza.firebasestorage.app"},
+    )
+else:
+    app = initialize_app(options={"storageBucket": "learnza.firebasestorage.app"})
 
 db = firestore.client()
 auth_client = auth
