@@ -40,6 +40,7 @@ class _MessengerScreenState extends State<MessengerScreen> {
             title: const Text("Messenger"),
             actions: [
               IconButton(
+                tooltip: 'Search',
                 icon: const Icon(LucideIcons.search),
                 onPressed: () {
                   context.pushNamed(AppUrls.searchMessengerScreen);
