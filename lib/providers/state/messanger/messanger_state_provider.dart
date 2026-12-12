@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -102,23 +103,38 @@ class MessengerStateProvider extends ChangeNotifier {
 
   // --- Search Logic ---
 
+  // Debounce: onChanged fires a Firestore query per keystroke with no
+  // out-of-order protection. 300ms timer + sequence guard instead.
+  // (Fuzzy/prefix matching needs schema+backfill - deferred, see PR.)
+  Timer? _searchDebounce;
+  static const _searchDelay = Duration(milliseconds: 300);
+  int _searchSeq = 0;
+
   void switchSearchType(SearchType type) {
     if (_currentSearchType != type) {
       _currentSearchType = type;
+      _searchDebounce?.cancel();
       if (_currentQuery.isNotEmpty) {
-        performSearch(_currentQuery);
+        // Tab switch searches immediately (no debounce lag).
+        unawaited(_runSearch(_currentQuery));
       }
       notifyListeners();
     }
   }
 
   Future<void> performSearch(String query) async {
-    _currentQuery = query.trim();
-    if (_currentQuery.isEmpty) {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) {
       clearSearch();
       return;
     }
+    _currentQuery = trimmed;
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(_searchDelay, () => _runSearch(trimmed));
+  }
 
+  Future<void> _runSearch(String query) async {
+    final seq = ++_searchSeq;
     if (_currentSearchType == SearchType.people) {
       _isPeopleLoading = true;
     } else {
@@ -128,32 +144,47 @@ class MessengerStateProvider extends ChangeNotifier {
 
     try {
       if (_currentSearchType == SearchType.people) {
-        _searchPeopleResults = await di
+        final results = await di
             .injector<model_users_provider.UsersProvider>()
-            .searchUsersByName(_currentQuery);
+            .searchUsersByName(query);
+        if (seq != _searchSeq) return; // stale: newer search owns state
+        _searchPeopleResults = results;
       } else {
-        _searchGroupsResults = await di
+        final results = await di
             .injector<model_groups_provider.GroupsProvider>()
-            .searchGroupsByName(_currentQuery);
+            .searchGroupsByName(query);
+        if (seq != _searchSeq) return;
+        _searchGroupsResults = results;
       }
     } catch (e, s) {
+      if (seq != _searchSeq) return;
       developer.log('Search error', error: e, stackTrace: s);
       _searchPeopleResults = [];
       _searchGroupsResults = [];
     } finally {
-      _isPeopleLoading = false;
-      _isGroupsLoading = false;
-      notifyListeners();
+      if (seq == _searchSeq) {
+        _isPeopleLoading = false;
+        _isGroupsLoading = false;
+        notifyListeners();
+      }
     }
   }
 
   void clearSearch() {
+    _searchDebounce?.cancel();
+    _searchSeq++; // pending timer/in-flight results must not resurrect
     _currentQuery = '';
     _searchPeopleResults = [];
     _searchGroupsResults = [];
     _isPeopleLoading = false;
     _isGroupsLoading = false;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    super.dispose();
   }
 
   Future<bool> hasPermissionToCreateGroups() async {
