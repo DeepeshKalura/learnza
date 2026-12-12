@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../providers/auth_provider.dart';
 import '../../providers/state/settings/settings_state_provider.dart';
 import '../../providers/state/user_preference_provider.dart';
 import '../../router/app_urls.dart';
@@ -81,7 +82,7 @@ class _SettingScreenState extends State<SettingScreen> {
                         onChanged: (bool value) async {
                           await userPreference.setDarkMode(value);
                         },
-                        activeColor: primaryColor,
+                        activeThumbColor: primaryColor,
                       ),
                     ),
                   ),
@@ -220,6 +221,9 @@ class _SettingScreenState extends State<SettingScreen> {
 
   void _showLogoutConfirmation() {
     final localizations = AppLocalizations.of(context);
+    // Capture before showDialog: the dialog's own context is not the
+    // reliable place to look up providers after async gaps.
+    final authProvider = context.read<AuthProvider>();
     showDialog(
       context: context,
       builder: (context) => Container(
@@ -250,8 +254,22 @@ class _SettingScreenState extends State<SettingScreen> {
                   onPressed: settingsState.isLoading
                       ? null
                       : () async {
-                          await settingsState.logout();
-
+                          try {
+                            await settingsState.logout(authProvider);
+                          } catch (e) {
+                            if (!context.mounted) return;
+                            ShadToaster.of(context).show(
+                              ShadToast.destructive(
+                                title: Text(
+                                  localizations?.errorTitle ??
+                                      'Uh oh! Something went wrong',
+                                ),
+                                description: Text(e.toString()),
+                              ),
+                            );
+                            return;
+                          }
+                          if (!context.mounted) return;
                           context.goNamed(
                             AppUrls.authenticationScreen,
                           );

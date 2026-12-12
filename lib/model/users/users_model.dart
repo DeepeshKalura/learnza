@@ -33,6 +33,9 @@ sealed class UsersModel with _$UsersModel {
     @Default(<String>[]) List<String> blockedUsers,
     @Default(<String>[]) List<String> contactUsers,
 
+    /// FCM tokens for push notifications (multi-device support)
+    @Default(<String>[]) List<String> fcmTokens,
+
     // Teaching
     String? courseId,
 

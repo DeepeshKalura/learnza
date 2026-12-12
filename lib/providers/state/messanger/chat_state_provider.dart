@@ -12,6 +12,7 @@ import 'package:mime/mime.dart';
 
 import '../../../utils/logger.dart';
 import '../../model/message_provider.dart';
+import '../../../service/notification_service.dart';
 
 class ChatStateProvider extends ChangeNotifier {
   final String conversationId;
@@ -19,6 +20,8 @@ class ChatStateProvider extends ChangeNotifier {
 
   final MessageProvider _messageProvider = di.injector<MessageProvider>();
   final FileService _fileService = di.injector<FileService>();
+  final NotificationService _notificationService =
+      di.injector<NotificationService>();
 
   late final StreamSubscription<List<MessagesModel>> _messageSubscription;
   final ScrollController scrollController = ScrollController();
@@ -34,6 +37,7 @@ class ChatStateProvider extends ChangeNotifier {
   bool get isLoadingMore => _isLoadingMore;
 
   ChatStateProvider({required this.conversationId, required this.isGroupChat}) {
+    _notificationService.currentChatId = conversationId;
     _fetchInitialMessages();
     scrollController.addListener(_scrollListener);
   }
@@ -205,6 +209,7 @@ class ChatStateProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _notificationService.currentChatId = null;
     _messageSubscription.cancel();
     scrollController.dispose();
     super.dispose();

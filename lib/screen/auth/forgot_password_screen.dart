@@ -41,9 +41,23 @@ class _ForgotPasswordAuthScreenState extends State<ForgotPasswordAuthScreen> {
       );
       return;
     }
-    await context.read<AuthProvider>().forgotPassword(
-          _emailController.text,
-        );
+    final authProvider = context.read<AuthProvider>();
+    if (authProvider.isLoading) return;
+    try {
+      await authProvider.forgotPassword(_emailController.text);
+    } catch (e) {
+      if (!mounted) return;
+      ShadToaster.of(context).show(
+        ShadToast.destructive(
+          title: Text(
+            AppLocalizations.of(context)?.errorTitle ??
+                'Uh oh! Something went wrong',
+          ),
+          description: Text(e.toString()),
+        ),
+      );
+      return;
+    }
 
     if (mounted) {
       ShadToaster.of(context).show(

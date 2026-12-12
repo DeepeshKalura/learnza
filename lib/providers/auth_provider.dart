@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:learnza/model/app_enums.dart';
 import 'package:learnza/service/firebase_service.dart';
+import 'package:learnza/service/notification_service.dart';
+import 'package:learnza/service/presence_service.dart';
 import 'package:uuid/uuid.dart';
 
 import '../model/users/users_model.dart';
@@ -26,8 +28,14 @@ List<String> _generateSearchKeywords(String text) {
 
 class AuthProvider extends ChangeNotifier {
   final FirebaseService firebaseService;
+  final NotificationService? notificationService;
+  final PresenceService? presenceService;
 
-  AuthProvider(this.firebaseService);
+  AuthProvider(
+    this.firebaseService, {
+    this.notificationService,
+    this.presenceService,
+  });
 
   UsersModel? _user;
 
@@ -75,11 +83,13 @@ class AuthProvider extends ChangeNotifier {
 
   Future<UsersModel?> login(String email, String password) async {
     log.i("Login attempt for email: $email");
+    bool signedIn = false;
     try {
       isLoading = true;
       notifyListeners();
       final UserCredential userCredential = await firebaseService.auth
           .signInWithEmailAndPassword(email: email, password: password);
+      signedIn = true;
 
       if (userCredential.user == null) {
         throw FirebaseAuthException(
@@ -92,9 +102,27 @@ class AuthProvider extends ChangeNotifier {
 
       await getUser(userCredential.user!.uid);
 
+      // Initialize presence and notifications
+      if (_user != null) {
+        presenceService?.initialize(_user!.uid);
+        await notificationService?.getAndSaveToken(_user!.uid);
+      }
+
       return _user;
     } catch (e, s) {
       log.e("Login failed for email: $email", error: e, stackTrace: s);
+      // Auth succeeded but a later step failed: roll back the Firebase
+      // session so the next launch does not retry the same failing
+      // profile load with a trapped session. Rollback failure must not
+      // mask the original error.
+      if (signedIn) {
+        try {
+          await firebaseService.auth.signOut();
+          _user = null;
+        } catch (se, ss) {
+          log.e("Rollback signOut failed", error: se, stackTrace: ss);
+        }
+      }
       rethrow;
     } finally {
       isLoading = false;
@@ -104,6 +132,13 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> logout() async {
     log.i("User logging out: ${_user?.email}");
+
+    // Cleanup presence and notification tokens
+    if (_user != null) {
+      await presenceService?.signOut();
+      await notificationService?.removeToken(_user!.uid);
+    }
+
     await firebaseService.auth.signOut();
     _user = null;
     notifyListeners();
@@ -257,13 +292,19 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> forgotPassword(String email) async {
+    if (isLoading) return;
     log.i("Sending password reset email to: $email");
+    isLoading = true;
+    notifyListeners();
     try {
       await firebaseService.auth.sendPasswordResetEmail(email: email);
       log.i("Password reset email sent successfully.");
     } catch (e, s) {
       log.e("Failed to send password reset email", error: e, stackTrace: s);
       rethrow;
+    } finally {
+      isLoading = false;
+      notifyListeners();
     }
   }
 }

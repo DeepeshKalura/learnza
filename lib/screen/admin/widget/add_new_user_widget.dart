@@ -131,7 +131,7 @@ class _AddNewUserWidgetState extends State<AddNewUserWidget> {
                   Consumer<AdminStateProvider>(
                     builder: (context, adminProvider, child) {
                       return DropdownButtonFormField<String>(
-                        value: adminProvider.selectedRole,
+                        initialValue: adminProvider.selectedRole,
                         icon: const Icon(
                           Icons.arrow_drop_down_circle,
                           color: primaryColor,

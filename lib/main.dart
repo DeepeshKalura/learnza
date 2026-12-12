@@ -37,6 +37,8 @@ import 'providers/student_provider.dart';
 import 'providers/teacher_provider.dart';
 import 'router/app_routers.dart';
 import 'service/firebase_service.dart';
+import 'service/notification_service.dart';
+import 'service/presence_service.dart';
 import 'utils/logger.dart';
 import 'utils/theme.dart';
 
@@ -66,12 +68,20 @@ Future<void> main() async {
       await di.injector.get<AppConfig>().setup();
       log.i("AppConfig Setup Complete.");
 
+      // Initialize notification service
+      await di.injector.get<NotificationService>().initialize();
+      log.i("NotificationService Initialized.");
+
       await SentryFlutter.init(
         (options) {
           options.dsn = di.injector.get<AppConfig>().sentryDnsUrl;
-          options.tracesSampleRate = 1.0;
-          options.profilesSampleRate = 1.0;
-          options.sendDefaultPii = true;
+          // 100% capture in debug (dev device); 10% in release so prod
+          // event volume/cost drops ~90%. Profiles only attach to
+          // sampled transactions. PII stays off explicitly (SDK default)
+          // so user/IP/device data is not shipped to a third party.
+          options.tracesSampleRate = kReleaseMode ? 0.1 : 1.0;
+          options.profilesSampleRate = kReleaseMode ? 0.1 : 1.0;
+          options.sendDefaultPii = false;
         },
         appRunner: () => runApp(
           SentryWidget(
@@ -109,6 +119,8 @@ class MyApp extends StatelessWidget {
             ChangeNotifierProvider(
               create: (_) => AuthProvider(
                 di.injector.get<FirebaseService>(),
+                notificationService: di.injector.get<NotificationService>(),
+                presenceService: di.injector.get<PresenceService>(),
               ),
             ),
             ChangeNotifierProvider(

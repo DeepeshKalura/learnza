@@ -55,6 +55,8 @@ dependencies:
   logger: ^2.6.0
   share_plus: ^11.0.0
   shared_preferences: ^2.5.3
+  firebase_messaging:
+  flutter_local_notifications:
 dev_dependencies:
   flutter_test:
     sdk: flutter

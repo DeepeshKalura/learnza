@@ -29,6 +29,10 @@ _UsersModel _$UsersModelFromJson(Map<String, dynamic> json) => _UsersModel(
               ?.map((e) => e as String)
               .toList() ??
           const <String>[],
+      fcmTokens: (json['fcmTokens'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const <String>[],
       courseId: json['courseId'] as String?,
       departmentId: json['departmentId'] as String?,
       searchableKeywords: (json['searchableKeywords'] as List<dynamic>?)
@@ -58,6 +62,7 @@ Map<String, dynamic> _$UsersModelToJson(_UsersModel instance) =>
       'isOnline': instance.isOnline,
       'blockedUsers': instance.blockedUsers,
       'contactUsers': instance.contactUsers,
+      'fcmTokens': instance.fcmTokens,
       'courseId': instance.courseId,
       'departmentId': instance.departmentId,
       'searchableKeywords': instance.searchableKeywords,
