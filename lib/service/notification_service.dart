@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../utils/logger.dart';
@@ -66,8 +67,9 @@ class NotificationService {
       onDidReceiveNotificationResponse: _onNotificationTapped,
     );
 
-    // Create notification channel for Android
-    if (Platform.isAndroid) {
+    // Create notification channel for Android (kIsWeb short-circuits
+    // before Platform is evaluated - dart:io Platform throws on web)
+    if (!kIsWeb && Platform.isAndroid) {
       const channel = AndroidNotificationChannel(
         'chat_messages',
         'Chat Messages',
@@ -185,6 +187,12 @@ class NotificationService {
 
   /// Remove token on logout
   Future<void> removeToken(String userId) async {
+    // Cancel first: otherwise a token refresh after logout still fires
+    // the closure capturing the previous user id and writes the new
+    // token onto the logged-out user's document. Re-login re-creates
+    // the subscription via getAndSaveToken -> _listenForTokenRefresh.
+    await _tokenRefreshSubscription?.cancel();
+    _tokenRefreshSubscription = null;
     try {
       final token = await _messaging.getToken();
       if (token != null) {
