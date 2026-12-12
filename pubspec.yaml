@@ -67,7 +67,6 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   sentry_dart_plugin: ^3.0.0
-  dart_pre_commit: ^5.4.3
   mocktail: ^1.0.4
 flutter:
   uses-material-design: true
