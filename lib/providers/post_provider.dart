@@ -27,12 +27,19 @@ class PostProvider extends ChangeNotifier {
   }) async {
     isLoading = true;
     notifyListeners();
-    var authorId = firebaseService.auth.currentUser!.uid;
-    String? thumbnailUrl;
+    // One outer try/finally for the whole operation: previously the
+    // signed-out check (currentUser!) and thumbnail upload ran before
+    // the try block, so their failures left isLoading stuck true.
+    try {
+      final user = firebaseService.auth.currentUser;
+      if (user == null) {
+        throw StateError('Cannot create post: not signed in');
+      }
+      final authorId = user.uid;
+      String? thumbnailUrl;
 
-    // --- CHANGE 3: USE the passed-in thumbnail parameter.
-    if (thumbnail != null) {
-      try {
+      // --- CHANGE 3: USE the passed-in thumbnail parameter.
+      if (thumbnail != null) {
         final storageRef = firebaseService.storage
             .ref('users/posts/$authorId/${thumbnail.name}');
 
@@ -46,14 +53,8 @@ class PostProvider extends ChangeNotifier {
           final snapShot = await storageRef.putFile(file);
           thumbnailUrl = await snapShot.ref.getDownloadURL();
         }
-      } catch (e, s) {
-        developer.log('Error uploading thumbnail: $e');
-        developer.log('Stacktrace: $s');
-        rethrow;
       }
-    }
 
-    try {
       final newPost = PostsModel(
         id: const Uuid().v4(),
         title: title,
@@ -90,8 +91,9 @@ class PostProvider extends ChangeNotifier {
                   'activePosts': FieldValue.increment(1),
                 });
               } else {
-                // Handle case where metrics doc doesn't exist if necessary
-                developer.log('Global metrics document not found!');
+                // Abort loudly instead of committing nothing while the
+                // caller still sees success (post silently never created).
+                throw StateError('Global post metrics document not found');
               }
             },
           )

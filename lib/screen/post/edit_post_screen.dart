@@ -63,24 +63,34 @@ class _EditPostScreenState extends State<EditPostScreen> {
     if (_formKey.currentState!.validate()) {
       final provider = context.read<PostProvider>();
 
-      // --- CHANGE 4: Differentiate between creating and updating.
-      if (isEditMode) {
-        // We are editing an existing post
-        await provider.updatePost(
-          post: widget.post!, // We know post is not null here
-          newTitle: _titleController.text,
-          newContent: _contentController.text,
-          newThumbnail: _newThumbnail,
-          removeThumbnail: _removeThumbnail,
-        );
-      } else {
-        // We are creating a new post
-        // NOTE: You will need to implement `createPost` in your PostProvider.
-        await provider.createPost(
-          title: _titleController.text,
-          content: _contentController.text,
-          thumbnail: _newThumbnail,
-        );
+      try {
+        // --- CHANGE 4: Differentiate between creating and updating.
+        if (isEditMode) {
+          // We are editing an existing post
+          await provider.updatePost(
+            post: widget.post!, // We know post is not null here
+            newTitle: _titleController.text,
+            newContent: _contentController.text,
+            newThumbnail: _newThumbnail,
+            removeThumbnail: _removeThumbnail,
+          );
+        } else {
+          // We are creating a new post
+          await provider.createPost(
+            title: _titleController.text,
+            content: _contentController.text,
+            thumbnail: _newThumbnail,
+          );
+        }
+      } catch (e) {
+        // createPost now fails loudly (e.g. missing metrics doc);
+        // surface it and stay on screen instead of popping/unhandled.
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to save post: $e')),
+          );
+        }
+        return;
       }
 
       if (mounted) {
