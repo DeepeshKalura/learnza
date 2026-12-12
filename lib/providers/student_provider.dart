@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:universal_io/io.dart';
 
 import '../model/users/users_model.dart';
 import '../service/firebase_service.dart';
@@ -63,13 +64,41 @@ class StudentProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> updateStudent({required UsersModel updatedStudent}) async {
+  /// Persists editable profile fields. When [profileImage] is given it
+  /// is uploaded first (same putFile pattern as post thumbnails) and
+  /// its URL folded into the returned model. Writes a partial update
+  /// of only the editable fields - never role/uid/moderation fields
+  /// (batch-5 firestore.rules deny client changes to those).
+  Future<UsersModel> updateStudent({
+    required UsersModel updatedStudent,
+    File? profileImage,
+  }) async {
     try {
-      final documentRef =
-          firebaseService.database.collection('users').doc(updatedStudent.uid);
+      var saved = updatedStudent;
+      if (profileImage != null) {
+        final fileName = profileImage.path.split('/').last;
+        final storageRef = firebaseService.storage
+            .ref('users/${updatedStudent.uid}/profile/$fileName');
+        final snapShot = await storageRef.putFile(profileImage);
+        final imageUrl = await snapShot.ref.getDownloadURL();
+        saved = saved.copyWith(profileImageURL: imageUrl);
+      }
 
-      await documentRef.update(updatedStudent.toJson());
+      final partialUpdate = <String, dynamic>{
+        if (saved.phoneNumber != null) 'phoneNumber': saved.phoneNumber,
+        if (saved.address != null) 'address': saved.address,
+        if (saved.fatherName != null) 'fatherName': saved.fatherName,
+        if (saved.motherName != null) 'motherName': saved.motherName,
+        if (saved.profileImageURL != null)
+          'profileImageURL': saved.profileImageURL,
+      };
+
+      await firebaseService.database
+          .collection('users')
+          .doc(saved.uid)
+          .update(partialUpdate);
       notifyListeners();
+      return saved;
     } catch (e, s) {
       developer.log('Student Update Error', error: e, stackTrace: s);
       _error = e.toString();

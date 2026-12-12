@@ -64,7 +64,13 @@ class ProfileStudentStateProvider extends ChangeNotifier {
 
   Future<void> pickProfileImage() async {
     final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+    // Compression parity with post thumbnails (post_provider.pickImage).
+    final pickedFile = await picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1200,
+      maxHeight: 1200,
+      imageQuality: 85,
+    );
 
     if (pickedFile != null) {
       _profileImage = File(pickedFile.path);
@@ -77,10 +83,13 @@ class ProfileStudentStateProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void saveChanges(UsersModel currentUser) {
-    // Validate and save changes
-    // You would typically call a method in your AuthProvider or a service to update the user
-    currentUser = currentUser.copyWith(
+  /// Builds the updated model from controllers (empty = keep current).
+  /// Persistence is the caller's job (StudentProvider.updateStudent +
+  /// AuthProvider.updateLocalUser); a picked [_profileImage] is passed
+  /// separately by the screen. Does NOT toggle edit mode - the caller
+  /// toggles off only after a successful save.
+  UsersModel saveChanges(UsersModel currentUser) {
+    return currentUser.copyWith(
       phoneNumber: phoneController.text.isNotEmpty
           ? phoneController.text
           : currentUser.phoneNumber,
@@ -94,17 +103,5 @@ class ProfileStudentStateProvider extends ChangeNotifier {
           ? motherNameController.text
           : currentUser.motherName,
     );
-
-    // If a new profile image is selected, handle image upload
-    if (_profileImage != null) {
-      // Implement image upload logic here
-      // This might involve calling a method to upload the image to your backend
-    }
-
-    // Toggle edit mode off after saving
-    toggleEditMode();
-
-    // Notify listeners or call a method to update the user in your backend
-    notifyListeners();
   }
 }

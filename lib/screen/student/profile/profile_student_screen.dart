@@ -8,6 +8,7 @@ import '../../../model/course/courses_model.dart';
 import '../../../model/users/users_model.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/course_provider.dart';
+import '../../../providers/student_provider.dart';
 import '../../../providers/state/student/profile_student_state_provider.dart';
 import '../../../utils/resource_util.dart';
 import '../../common/widget/custom_image_widget.dart';
@@ -40,39 +41,38 @@ class _ProfileStudentScreenState extends State<ProfileStudentScreen> {
               );
             },
           ),
-          actions: const [
-            // TODO: Implement edit profile functionality
-            // Padding(
-            //   padding: const EdgeInsets.only(right: 8.0),
-            //   child: Consumer<ProfileStudentStateProvider>(
-            //     builder: (context, value, child) {
-            //       if (value.isEditMode) {
-            //         return ShadButton(
-            //           backgroundColor: primaryColor,
-            //           icon: const Icon(
-            //             Icons.close,
-            //             color: Colors.white,
-            //           ),
-            //           onPressed: () {
-            //             value.toggleEditMode();
-            //             value.resetEditedFields();
-            //           },
-            //         );
-            //       } else {
-            //         return ShadButton(
-            //           backgroundColor: primaryColor,
-            //           icon: const Icon(
-            //             Icons.edit,
-            //             color: Colors.white,
-            //           ),
-            //           onPressed: () {
-            //             value.toggleEditMode();
-            //           },
-            //         );
-            //       }
-            //     },
-            //   ),
-            // ),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 8.0),
+              child: Consumer<ProfileStudentStateProvider>(
+                builder: (context, value, child) {
+                  if (value.isEditMode) {
+                    return ShadButton(
+                      backgroundColor: primaryColor,
+                      onPressed: () {
+                        value.toggleEditMode();
+                        value.resetEditedFields();
+                      },
+                      child: const Icon(
+                        Icons.close,
+                        color: Colors.white,
+                      ),
+                    );
+                  } else {
+                    return ShadButton(
+                      backgroundColor: primaryColor,
+                      onPressed: () {
+                        value.toggleEditMode();
+                      },
+                      child: const Icon(
+                        Icons.edit,
+                        color: Colors.white,
+                      ),
+                    );
+                  }
+                },
+              ),
+            ),
           ],
         ),
         body: const ProfileStudentBody(),
@@ -89,6 +89,31 @@ class ProfileStudentBody extends StatefulWidget {
 }
 
 class _ProfileStudentBodyState extends State<ProfileStudentBody> {
+  bool _isSavingProfile = false;
+
+  Future<void> _saveProfile(UsersModel? currentUser) async {
+    if (currentUser == null || _isSavingProfile) return;
+    final profileStateProvider = context.read<ProfileStudentStateProvider>();
+    final draft = profileStateProvider.saveChanges(currentUser);
+    setState(() => _isSavingProfile = true);
+    try {
+      final saved = await context.read<StudentProvider>().updateStudent(
+            updatedStudent: draft,
+            profileImage: profileStateProvider.profileImage,
+          );
+      if (!mounted) return;
+      context.read<AuthProvider>().updateLocalUser(saved);
+      profileStateProvider.toggleEditMode();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to save profile: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _isSavingProfile = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -301,14 +326,14 @@ class _ProfileStudentBodyState extends State<ProfileStudentBody> {
                       width: double.infinity,
                       child: ShadButton(
                         backgroundColor: primaryColor,
+                        onPressed: _isSavingProfile
+                            ? null
+                            : () => _saveProfile(currentUser),
                         child: Text(
                           localizations?.saveChangesButtonText ??
                               'Save Changes',
                           style: ShadTheme.of(context).textTheme.p,
                         ),
-                        onPressed: () {
-                          profileStateProvider.saveChanges(currentUser!);
-                        },
                       ),
                     )
                 ],
