@@ -9,11 +9,15 @@ import '../service/internet_connectivity_service.dart';
 import '../service/notification_service.dart';
 import '../service/presence_service.dart';
 
+/// Compile-time environment selector (`--dart-define=APP_ENV=development`
+/// for the local emulator suite). Defaults to production; release builds
+/// pass no define, so they always stay production (see also the
+/// kDebugMode gate in FirebaseService).
+const _appEnv = String.fromEnvironment('APP_ENV', defaultValue: 'production');
+
 void setup(GetIt getIt) {
   getIt.registerLazySingleton<FirebaseService>(
-    () => FirebaseService(
-      environment: Environment.production,
-    ),
+    () => FirebaseService(environment: environmentFromDefine(_appEnv)),
   );
 
   getIt.registerLazySingleton<AnnasArchieveService>(
@@ -29,16 +33,10 @@ void setup(GetIt getIt) {
   );
 
   getIt.registerLazySingleton<FileService>(
-    () => FileService(
-      firebaseService: getIt.get<FirebaseService>(),
-    ),
+    () => FileService(firebaseService: getIt.get<FirebaseService>()),
   );
 
-  getIt.registerLazySingleton<NotificationService>(
-    () => NotificationService(),
-  );
+  getIt.registerLazySingleton<NotificationService>(() => NotificationService());
 
-  getIt.registerLazySingleton<PresenceService>(
-    () => PresenceService(),
-  );
+  getIt.registerLazySingleton<PresenceService>(() => PresenceService());
 }
