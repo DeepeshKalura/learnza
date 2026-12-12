@@ -19,15 +19,13 @@ class BooksSnapshotErrorWidget extends StatelessWidget {
 
           Text(
             'Something went wrong',
-            style: ShadTheme.of(context).textTheme.h2.copyWith(
-                  color: primaryColor,
-                ),
+            style: ShadTheme.of(
+              context,
+            ).textTheme.h2.copyWith(color: primaryColor),
           ),
           const SizedBox(height: 20),
 
-          SvgPicture.asset(
-            Assets.icons.icSomthingWentWrong.path,
-          ),
+          SvgPicture.asset(Assets.icons.icSomthingWentWrong.path),
 
           // Error Message
           const SizedBox(height: 20),
@@ -35,9 +33,9 @@ class BooksSnapshotErrorWidget extends StatelessWidget {
             width: MediaQuery.of(context).size.width * 0.8,
             child: Text(
               errorMessage,
-              style: ShadTheme.of(context).textTheme.h3.copyWith(
-                    color: primaryColor,
-                  ),
+              style: ShadTheme.of(
+                context,
+              ).textTheme.h3.copyWith(color: primaryColor),
               overflow: TextOverflow.ellipsis,
               maxLines: 2,
             ),

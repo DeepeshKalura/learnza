@@ -83,8 +83,10 @@ class _AddNewUserWidgetState extends State<AddNewUserWidget> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide:
-                              const BorderSide(color: primaryColor, width: 2),
+                          borderSide: const BorderSide(
+                            color: primaryColor,
+                            width: 2,
+                          ),
                         ),
                       ),
                       validator: FormValidator.validateEmail,
@@ -108,8 +110,10 @@ class _AddNewUserWidgetState extends State<AddNewUserWidget> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide:
-                              const BorderSide(color: primaryColor, width: 2),
+                          borderSide: const BorderSide(
+                            color: primaryColor,
+                            width: 2,
+                          ),
                         ),
                       ),
                       validator: (value) {
@@ -123,10 +127,7 @@ class _AddNewUserWidgetState extends State<AddNewUserWidget> {
                   const SizedBox(height: 16),
 
                   // Role Selection
-                  Text(
-                    'Role',
-                    style: ShadTheme.of(context).textTheme.large,
-                  ),
+                  Text('Role', style: ShadTheme.of(context).textTheme.large),
                   const SizedBox(height: 8),
                   Consumer<AdminStateProvider>(
                     builder: (context, adminProvider, child) {
@@ -140,23 +141,29 @@ class _AddNewUserWidgetState extends State<AddNewUserWidget> {
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
                             borderSide: const BorderSide(
-                                color: primaryColor, width: 1.0),
+                              color: primaryColor,
+                              width: 1.0,
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
                             borderSide: const BorderSide(
-                                color: primaryColor, width: 1.0),
+                              color: primaryColor,
+                              width: 1.0,
+                            ),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
                             borderSide: const BorderSide(
-                                color: primaryColor, width: 1.0),
+                              color: primaryColor,
+                              width: 1.0,
+                            ),
                           ),
                         ),
                         elevation: 8,
-                        style: ShadTheme.of(context).textTheme.large.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                        style: ShadTheme.of(
+                          context,
+                        ).textTheme.large.copyWith(fontWeight: FontWeight.bold),
                         onChanged: (value) {
                           if (value != null) {
                             adminProvider.setSelectedRole(value);
@@ -167,8 +174,11 @@ class _AddNewUserWidgetState extends State<AddNewUserWidget> {
                             value: 'student',
                             child: Row(
                               children: [
-                                Icon(Icons.school,
-                                    color: primaryColor, size: 20),
+                                Icon(
+                                  Icons.school,
+                                  color: primaryColor,
+                                  size: 20,
+                                ),
                                 SizedBox(width: 10),
                                 Text(
                                   'Student',
@@ -184,8 +194,11 @@ class _AddNewUserWidgetState extends State<AddNewUserWidget> {
                             value: 'admin',
                             child: Row(
                               children: [
-                                Icon(Icons.admin_panel_settings,
-                                    color: primaryColor, size: 20),
+                                Icon(
+                                  Icons.admin_panel_settings,
+                                  color: primaryColor,
+                                  size: 20,
+                                ),
                                 SizedBox(width: 10),
                                 Text(
                                   'Admin',
@@ -230,9 +243,7 @@ class _AddNewUserWidgetState extends State<AddNewUserWidget> {
                         width: double.infinity,
                         height: 50,
                         child: stateProvider.createNewUserLoading
-                            ? const Center(
-                                child: CircularProgressIndicator(),
-                              )
+                            ? const Center(child: CircularProgressIndicator())
                             : ElevatedButton(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: primaryColor,
@@ -248,8 +259,8 @@ class _AddNewUserWidgetState extends State<AddNewUserWidget> {
                                     try {
                                       await stateProvider.createNewUser(
                                         email: emailController.text.trim(),
-                                        fullName:
-                                            fullNameController.text.trim(),
+                                        fullName: fullNameController.text
+                                            .trim(),
                                         role: stateProvider.getSelectedRole,
                                       );
 
@@ -261,11 +272,13 @@ class _AddNewUserWidgetState extends State<AddNewUserWidget> {
                                       context.pop();
 
                                       // Show error message
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
                                         SnackBar(
-                                          content:
-                                              Text('Error: ${e.toString()}'),
+                                          content: Text(
+                                            'Error: ${e.toString()}',
+                                          ),
                                           backgroundColor: Colors.red,
                                         ),
                                       );
@@ -274,20 +287,18 @@ class _AddNewUserWidgetState extends State<AddNewUserWidget> {
                                 },
                                 child: Text(
                                   'Create User',
-                                  style: ShadTheme.of(context)
-                                      .textTheme
-                                      .large
+                                  style: ShadTheme.of(context).textTheme.large
                                       .copyWith(
                                         fontWeight: FontWeight.bold,
-                                        color: ShadTheme.of(context)
-                                            .colorScheme
-                                            .background,
+                                        color: ShadTheme.of(
+                                          context,
+                                        ).colorScheme.background,
                                       ),
                                 ),
                               ),
                       );
                     },
-                  )
+                  ),
                 ],
               ),
             ),

@@ -86,46 +86,52 @@ class AboutShadanandaScreen extends StatelessWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.school, size: 32, color: Colors.blue),
-              title: Text(localizations.aboutShadanandaFacultiesTitle,
-                  style: ShadTheme.of(context).textTheme.h4),
+              title: Text(
+                localizations.aboutShadanandaFacultiesTitle,
+                style: ShadTheme.of(context).textTheme.h4,
+              ),
             ),
             ExpansionTile(
               title: Text(
                 localizations.aboutShadanandaEducationFaculty,
-                style: ShadTheme.of(context)
-                    .textTheme
-                    .p
-                    .copyWith(fontWeight: FontWeight.w600),
+                style: ShadTheme.of(
+                  context,
+                ).textTheme.p.copyWith(fontWeight: FontWeight.w600),
               ),
               children: [
                 ListTile(
                   title: Text(
-                      '• ${localizations.aboutShadanandaEducationSubject1}'),
-                ),
-                ListTile(
-                    title: Text(
-                        '• ${localizations.aboutShadanandaEducationSubject2}')),
-                ListTile(
-                  title: Text(
-                      '• ${localizations.aboutShadanandaEducationSubject3}'),
+                    '• ${localizations.aboutShadanandaEducationSubject1}',
+                  ),
                 ),
                 ListTile(
                   title: Text(
-                      '• ${localizations.aboutShadanandaEducationSubject4}'),
+                    '• ${localizations.aboutShadanandaEducationSubject2}',
+                  ),
                 ),
                 ListTile(
                   title: Text(
-                      '• ${localizations.aboutShadanandaEducationSubject5}'),
+                    '• ${localizations.aboutShadanandaEducationSubject3}',
+                  ),
+                ),
+                ListTile(
+                  title: Text(
+                    '• ${localizations.aboutShadanandaEducationSubject4}',
+                  ),
+                ),
+                ListTile(
+                  title: Text(
+                    '• ${localizations.aboutShadanandaEducationSubject5}',
+                  ),
                 ),
               ],
             ),
             ExpansionTile(
               title: Text(
                 localizations.aboutShadanandaManagementFaculty,
-                style: ShadTheme.of(context)
-                    .textTheme
-                    .p
-                    .copyWith(fontWeight: FontWeight.w600),
+                style: ShadTheme.of(
+                  context,
+                ).textTheme.p.copyWith(fontWeight: FontWeight.w600),
               ),
               children: [
                 ListTile(
@@ -156,10 +162,9 @@ class AboutShadanandaScreen extends StatelessWidget {
               leading: const Icon(Icons.star, size: 32, color: Colors.amber),
               title: Text(
                 localizations.aboutShadanandaServicesTitle,
-                style: ShadTheme.of(context)
-                    .textTheme
-                    .h4
-                    .copyWith(fontWeight: FontWeight.w600),
+                style: ShadTheme.of(
+                  context,
+                ).textTheme.h4.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
             Padding(
@@ -171,9 +176,9 @@ class AboutShadanandaScreen extends StatelessWidget {
                   Expanded(
                     child: Text(
                       localizations.aboutShadanandaService1,
-                      style: ShadTheme.of(context).textTheme.p.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                      style: ShadTheme.of(
+                        context,
+                      ).textTheme.p.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
@@ -183,17 +188,14 @@ class AboutShadanandaScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.check_circle,
-                    color: successColor,
-                  ),
+                  const Icon(Icons.check_circle, color: successColor),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       localizations.aboutShadanandaService2,
-                      style: ShadTheme.of(context).textTheme.p.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                      style: ShadTheme.of(
+                        context,
+                      ).textTheme.p.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
@@ -208,9 +210,9 @@ class AboutShadanandaScreen extends StatelessWidget {
                   Expanded(
                     child: Text(
                       localizations.aboutShadanandaService3,
-                      style: ShadTheme.of(context).textTheme.p.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                      style: ShadTheme.of(
+                        context,
+                      ).textTheme.p.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
@@ -225,9 +227,9 @@ class AboutShadanandaScreen extends StatelessWidget {
                   Expanded(
                     child: Text(
                       localizations.aboutShadanandaService4,
-                      style: ShadTheme.of(context).textTheme.p.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                      style: ShadTheme.of(
+                        context,
+                      ).textTheme.p.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
@@ -242,9 +244,9 @@ class AboutShadanandaScreen extends StatelessWidget {
                   Expanded(
                     child: Text(
                       localizations.aboutShadanandaService5,
-                      style: ShadTheme.of(context).textTheme.p.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                      style: ShadTheme.of(
+                        context,
+                      ).textTheme.p.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
@@ -274,10 +276,7 @@ class AboutShadanandaScreen extends StatelessWidget {
               children: [
                 Icon(icon, size: 28, color: Colors.blue),
                 const SizedBox(width: 12),
-                Text(
-                  title,
-                  style: ShadTheme.of(context).textTheme.large,
-                ),
+                Text(title, style: ShadTheme.of(context).textTheme.large),
               ],
             ),
             const SizedBox(height: 12),

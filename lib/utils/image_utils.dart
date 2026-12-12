@@ -30,7 +30,8 @@ class ImageUtils {
     // 2) Determine if it's SVG
     final isNetwork = src.startsWith('http');
     final lc = src.toLowerCase();
-    final isSvg = forceSvg ||
+    final isSvg =
+        forceSvg ||
         lc.endsWith('.svg') ||
         // catch your avatars-from-dicebear etc
         lc.contains('dicebear') ||
@@ -38,14 +39,16 @@ class ImageUtils {
         lc.contains('api.multiavatar');
 
     // 3) Default placeholders
-    final placeholder0 = placeholder ??
+    final placeholder0 =
+        placeholder ??
         Container(
           width: width,
           height: height,
           color: Colors.grey.shade200,
           child: const Center(child: CircularProgressIndicator()),
         );
-    final error = errorWidget ??
+    final error =
+        errorWidget ??
         Container(
           width: width,
           height: height,
@@ -64,12 +67,7 @@ class ImageUtils {
           placeholderBuilder: (_) => placeholder0,
         );
       } else {
-        img = SvgPicture.asset(
-          src,
-          width: width,
-          height: height,
-          fit: fit,
-        );
+        img = SvgPicture.asset(src, width: width, height: height, fit: fit);
       }
     } else {
       if (isNetwork) {

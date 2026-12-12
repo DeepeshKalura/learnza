@@ -56,12 +56,13 @@ class GroupDetailsScreen extends StatelessWidget {
           height: 160,
           width: double.infinity,
           decoration: BoxDecoration(
-              image: DecorationImage(
-            image: NetworkImage(
-              group.coverImageUrl ?? ResourceUtil.coverImage,
+            image: DecorationImage(
+              image: NetworkImage(
+                group.coverImageUrl ?? ResourceUtil.coverImage,
+              ),
+              fit: BoxFit.cover,
             ),
-            fit: BoxFit.cover,
-          )),
+          ),
         ),
 
         // Profile Section with Avatar
@@ -70,8 +71,9 @@ class GroupDetailsScreen extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               color: Theme.of(context).scaffoldBackgroundColor,
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(24)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
+              ),
               boxShadow: const [
                 BoxShadow(
                   color: Colors.black12,
@@ -85,9 +87,9 @@ class GroupDetailsScreen extends StatelessWidget {
                 const SizedBox(height: 60), // Space for avatar overflow
                 Text(
                   group.name,
-                  style: ShadTheme.of(context).textTheme.large.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: ShadTheme.of(
+                    context,
+                  ).textTheme.large.copyWith(fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
@@ -103,8 +105,8 @@ class GroupDetailsScreen extends StatelessWidget {
                     Text(
                       '${group.members.length} participants',
                       style: ShadTheme.of(context).textTheme.small.copyWith(
-                            color: Theme.of(context).hintColor,
-                          ),
+                        color: Theme.of(context).hintColor,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Icon(
@@ -118,8 +120,8 @@ class GroupDetailsScreen extends StatelessWidget {
                     Text(
                       group.privacy.name,
                       style: ShadTheme.of(context).textTheme.small.copyWith(
-                            color: Theme.of(context).hintColor,
-                          ),
+                        color: Theme.of(context).hintColor,
+                      ),
                     ),
                   ],
                 ),
@@ -186,8 +188,10 @@ class GroupDetailsScreen extends StatelessWidget {
         children: [
           Text('Description', style: ShadTheme.of(context).textTheme.large),
           const SizedBox(height: 8),
-          Text(group.description ?? 'Add group description',
-              style: ShadTheme.of(context).textTheme.p),
+          Text(
+            group.description ?? 'Add group description',
+            style: ShadTheme.of(context).textTheme.p,
+          ),
         ],
       ),
     );
@@ -212,17 +216,11 @@ class GroupDetailsScreen extends StatelessWidget {
             itemBuilder: (context, index) {
               final member = group.members[index];
               return ListTile(
-                leading: const ShadAvatar(
-                  ResourceUtil.defaultProfileImage,
-                ),
-                title: Text(
-                  'Member ${member.id}',
-                ),
+                leading: const ShadAvatar(ResourceUtil.defaultProfileImage),
+                title: Text('Member ${member.id}'),
                 subtitle: Text(
                   member.role.toString().split('.').last,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                  ),
+                  style: const TextStyle(color: Colors.grey),
                 ),
               );
             },

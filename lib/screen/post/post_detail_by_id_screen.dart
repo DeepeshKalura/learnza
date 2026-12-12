@@ -39,7 +39,8 @@ class _PostDetailByIdScreenState extends State<PostDetailByIdScreen> {
           .get<model_post_provider.PostProvider>()
           .getPostById(widget.postId);
       if (post == null) return null;
-      final author = await di.injector
+      final author =
+          await di.injector
               .get<model_users_provider.UsersProvider>()
               .getUserById(post.authorId) ??
           UsersModel(
@@ -88,7 +89,9 @@ class _PostDetailByIdScreenState extends State<PostDetailByIdScreen> {
           );
         }
         return DetailBlogStudentScreen(
-            post: result.post, author: result.author);
+          post: result.post,
+          author: result.author,
+        );
       },
     );
   }

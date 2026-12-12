@@ -11,8 +11,11 @@ class InternetConnectivityService {
       }
       return true;
     } catch (e, s) {
-      developer.log('Error checking internet connectivity',
-          error: e, stackTrace: s);
+      developer.log(
+        'Error checking internet connectivity',
+        error: e,
+        stackTrace: s,
+      );
       return false;
     }
   }

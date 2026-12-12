@@ -5,8 +5,9 @@ import 'package:learnza/model/users/users_model.dart';
 import 'package:learnza/screen/common/widget/user_card_widget.dart';
 
 void main() {
-  testWidgets('UserCardCommonWidget shows name, email, role and online state',
-      (tester) async {
+  testWidgets('UserCardCommonWidget shows name, email, role and online state', (
+    tester,
+  ) async {
     final user = UsersModel(
       role: UserRole.student,
       uid: 'u1',

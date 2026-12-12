@@ -23,18 +23,20 @@ class MessageProvider {
   /// and [hasMore] so callers never stall on a page whose entries were
   /// all filtered out below (deleted users/groups).
   Future<
-      ({
-        List<MessengerInterface> chats,
-        DocumentSnapshot? lastDocument,
-        bool hasMore
-      })> getChatList({DocumentSnapshot? startAfter, int limit = 30}) async {
+    ({
+      List<MessengerInterface> chats,
+      DocumentSnapshot? lastDocument,
+      bool hasMore,
+    })
+  >
+  getChatList({DocumentSnapshot? startAfter, int limit = 30}) async {
     final uid = firebaseService.auth.currentUser?.uid;
     if (uid == null) {
       log.w("getChatList called but user is not logged in.");
       return (
         chats: <MessengerInterface>[],
         lastDocument: null,
-        hasMore: false
+        hasMore: false,
       );
     }
 
@@ -51,8 +53,9 @@ class MessageProvider {
 
     // Cursor/hasMore come from the RAW snapshot, before the
     // missing-user/group filtering below drops entries.
-    final lastDocument =
-        messengerSnap.docs.isEmpty ? null : messengerSnap.docs.last;
+    final lastDocument = messengerSnap.docs.isEmpty
+        ? null
+        : messengerSnap.docs.last;
     final hasMore = messengerSnap.docs.length == limit;
 
     if (messengerSnap.docs.isEmpty) {
@@ -60,7 +63,7 @@ class MessageProvider {
       return (
         chats: <MessengerInterface>[],
         lastDocument: null,
-        hasMore: false
+        hasMore: false,
       );
     }
     log.i("Found ${messengerSnap.docs.length} conversation entries.");
@@ -78,7 +81,8 @@ class MessageProvider {
     }
 
     log.d(
-        "Batch fetching details for ${userIds.length} users and ${groupIds.length} groups.");
+      "Batch fetching details for ${userIds.length} users and ${groupIds.length} groups.",
+    );
 
     final results = await Future.wait([
       _fetchUsersInBatches(userIds.toList()),
@@ -89,7 +93,8 @@ class MessageProvider {
     final groupsMap = results[1] as Map<String, GroupsModel>;
 
     log.d(
-        "Successfully fetched ${usersMap.length} user details and ${groupsMap.length} group details.");
+      "Successfully fetched ${usersMap.length} user details and ${groupsMap.length} group details.",
+    );
 
     final chatList = <MessengerInterface>[];
     for (final model in messengerModels) {
@@ -124,7 +129,8 @@ class MessageProvider {
   }
 
   Future<Map<String, GroupsModel>> _fetchGroupsInBatches(
-      List<String> ids) async {
+    List<String> ids,
+  ) async {
     if (ids.isEmpty) return {};
     final Map<String, GroupsModel> results = {};
     for (var i = 0; i < ids.length; i += 30) {
@@ -148,8 +154,10 @@ class MessageProvider {
     }
   }
 
-  Stream<List<MessagesModel>> getGroupMessagesStream(String groupId,
-      {int limit = 20}) {
+  Stream<List<MessagesModel>> getGroupMessagesStream(
+    String groupId, {
+    int limit = 20,
+  }) {
     log.i("Subscribing to group messages for groupId: $groupId");
     final query = firebaseService.database
         .collection("messages")
@@ -164,8 +172,10 @@ class MessageProvider {
     });
   }
 
-  Stream<List<MessagesModel>> getPrivateMessagesStream(String receiverId,
-      {int limit = 20}) {
+  Stream<List<MessagesModel>> getPrivateMessagesStream(
+    String receiverId, {
+    int limit = 20,
+  }) {
     final currentUserId = firebaseService.auth.currentUser!.uid;
     final chatRoomId = getChatRoomId(currentUserId, receiverId);
     log.i("Subscribing to private messages for chatRoomId: $chatRoomId");
@@ -190,7 +200,8 @@ class MessageProvider {
     required int limit,
   }) async {
     log.i(
-        "Fetching older messages for ${groupId != null ? 'group $groupId' : 'chat $chatRoomId'}");
+      "Fetching older messages for ${groupId != null ? 'group $groupId' : 'chat $chatRoomId'}",
+    );
     Query query;
     if (groupId != null) {
       query = firebaseService.database
@@ -206,12 +217,15 @@ class MessageProvider {
       return [];
     }
 
-    final snapshot =
-        await query.startAfterDocument(lastVisible).limit(limit).get();
+    final snapshot = await query
+        .startAfterDocument(lastVisible)
+        .limit(limit)
+        .get();
     log.i("Fetched ${snapshot.docs.length} older messages.");
     return snapshot.docs
         .map(
-            (doc) => MessagesModel.fromJson(doc.data() as Map<String, dynamic>))
+          (doc) => MessagesModel.fromJson(doc.data() as Map<String, dynamic>),
+        )
         .toList();
   }
 
@@ -241,8 +255,9 @@ class MessageProvider {
     );
 
     await firebaseService.database.runTransaction((transaction) async {
-      final messageRef =
-          firebaseService.database.collection('messages').doc(message.id);
+      final messageRef = firebaseService.database
+          .collection('messages')
+          .doc(message.id);
       transaction.set(messageRef, message.toJson());
 
       // Update sender's inbox
@@ -252,12 +267,13 @@ class MessageProvider {
           .collection('messenger')
           .doc(receiverId);
       transaction.set(
-          senderMessengerRef,
-          MessengerModel(
-                  id: receiverId,
-                  userId: receiverId,
-                  lastseen: message.timestamp)
-              .toJson());
+        senderMessengerRef,
+        MessengerModel(
+          id: receiverId,
+          userId: receiverId,
+          lastseen: message.timestamp,
+        ).toJson(),
+      );
 
       // Update receiver's inbox
       final receiverMessengerRef = firebaseService.database
@@ -266,14 +282,18 @@ class MessageProvider {
           .collection('messenger')
           .doc(senderId);
       transaction.set(
-          receiverMessengerRef,
-          MessengerModel(
-                  id: senderId, userId: senderId, lastseen: message.timestamp)
-              .toJson());
+        receiverMessengerRef,
+        MessengerModel(
+          id: senderId,
+          userId: senderId,
+          lastseen: message.timestamp,
+        ).toJson(),
+      );
     });
 
     log.i(
-        "Private message sent and messenger entries updated via transaction.");
+      "Private message sent and messenger entries updated via transaction.",
+    );
     return message;
   }
 

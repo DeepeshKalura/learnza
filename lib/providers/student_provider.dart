@@ -46,8 +46,10 @@ class StudentProvider extends ChangeNotifier {
       await for (final snapshot in snapshots) {
         if (snapshot.docs.isNotEmpty) {
           _students = snapshot.docs
-              .map((doc) =>
-                  UsersModel.fromJson(doc.data() as Map<String, dynamic>))
+              .map(
+                (doc) =>
+                    UsersModel.fromJson(doc.data() as Map<String, dynamic>),
+              )
               .toList();
 
           lastDoc = snapshot.docs.last;
@@ -77,8 +79,9 @@ class StudentProvider extends ChangeNotifier {
       var saved = updatedStudent;
       if (profileImage != null) {
         final fileName = profileImage.path.split('/').last;
-        final storageRef = firebaseService.storage
-            .ref('users/${updatedStudent.uid}/profile/$fileName');
+        final storageRef = firebaseService.storage.ref(
+          'users/${updatedStudent.uid}/profile/$fileName',
+        );
         final snapShot = await storageRef.putFile(profileImage);
         final imageUrl = await snapShot.ref.getDownloadURL();
         saved = saved.copyWith(profileImageURL: imageUrl);

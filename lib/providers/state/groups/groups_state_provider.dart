@@ -96,9 +96,9 @@ class GroupsStateProvider extends ChangeNotifier {
     notifyListeners();
     try {
       return await di.injector.get<GroupsProvider>().uploadGroupImage(
-            imageFile,
-            groupId,
-          );
+        imageFile,
+        groupId,
+      );
     } catch (e) {
       developer.log('Error uploading group image', error: e);
       rethrow;

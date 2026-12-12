@@ -26,9 +26,7 @@ class _ReadBookReadScreenState extends State<ReadBookReadScreen> {
     setState(() {
       loading = true;
       _pdfController = PdfController(
-        document: PdfDocument.openFile(
-          widget.book.bookUrl!,
-        ),
+        document: PdfDocument.openFile(widget.book.bookUrl!),
       );
       loading = false;
     });
@@ -43,18 +41,12 @@ class _ReadBookReadScreenState extends State<ReadBookReadScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.book.bookTitle!),
-      ),
+      appBar: AppBar(title: Text(widget.book.bookTitle!)),
       body: loading
-          ? const Center(
-              child: CircularProgressIndicator(),
-            )
+          ? const Center(child: CircularProgressIndicator())
           : SizedBox(
               height: MediaQuery.of(context).size.height,
-              child: PdfView(
-                controller: _pdfController!,
-              ),
+              child: PdfView(controller: _pdfController!),
             ),
     );
   }

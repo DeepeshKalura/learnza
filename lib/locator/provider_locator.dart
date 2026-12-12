@@ -12,47 +12,33 @@ import '../service/firebase_service.dart';
 // import '../providers/post_provider.dart';
 // TODO: I still don't know what to do with provider and manage the service provider with it [PR#26]
 void setup(GetIt getIt) {
-//   getIt.registerLazySingleton<PostProvider>(
-//     () => PostProvider()
-//   )
+  //   getIt.registerLazySingleton<PostProvider>(
+  //     () => PostProvider()
+  //   )
 
-  getIt.registerSingleton<UserPreferenceProvider>(
-    UserPreferenceProvider(),
-  );
+  getIt.registerSingleton<UserPreferenceProvider>(UserPreferenceProvider());
 
   getIt.registerLazySingleton<GroupsProvider>(
-    () => GroupsProvider(
-      firebaseService: getIt.get<FirebaseService>(),
-    ),
+    () => GroupsProvider(firebaseService: getIt.get<FirebaseService>()),
   );
 
   getIt.registerLazySingleton<CourseProvider>(
-    () => CourseProvider(
-      firebaseService: getIt.get<FirebaseService>(),
-    ),
+    () => CourseProvider(firebaseService: getIt.get<FirebaseService>()),
   );
 
   getIt.registerLazySingleton<UsersProvider>(
-    () => UsersProvider(
-      firebaseService: getIt.get<FirebaseService>(),
-    ),
+    () => UsersProvider(firebaseService: getIt.get<FirebaseService>()),
   );
 
   getIt.registerLazySingleton<BooksProvider>(
-    () => BooksProvider(
-      firebaseService: getIt.get<FirebaseService>(),
-    ),
+    () => BooksProvider(firebaseService: getIt.get<FirebaseService>()),
   );
 
   getIt.registerLazySingleton<PostProvider>(
-    () => PostProvider(
-      firebaseService: getIt.get<FirebaseService>(),
-    ),
+    () => PostProvider(firebaseService: getIt.get<FirebaseService>()),
   );
 
   getIt.registerLazySingleton<MessageProvider>(
-    () => MessageProvider(
-      firebaseService: getIt.get<FirebaseService>(),
-    ),
+    () => MessageProvider(firebaseService: getIt.get<FirebaseService>()),
   );
 }

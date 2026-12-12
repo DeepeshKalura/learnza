@@ -30,9 +30,9 @@ class _SettingScreenState extends State<SettingScreen> {
         title: Text(
           localizations?.settingsAppBarTitle ?? 'Settings',
           style: ShadTheme.of(context).textTheme.h3.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
+            fontWeight: FontWeight.bold,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -54,7 +54,8 @@ class _SettingScreenState extends State<SettingScreen> {
               // Application Settings Card
               _buildSettingsCard(
                 icon: LucideIcons.settings,
-                title: localizations?.applicationSettingsCardTitle ??
+                title:
+                    localizations?.applicationSettingsCardTitle ??
                     'Application Settings',
                 children: [
                   // TODO: Notification Settings (Future Feature) [PR#44]
@@ -75,7 +76,8 @@ class _SettingScreenState extends State<SettingScreen> {
                   _buildSettingsTile(
                     icon: LucideIcons.moon,
                     title: localizations?.darkModeTitle ?? 'Dark Mode',
-                    subtitle: localizations?.darkModeSubtitle ??
+                    subtitle:
+                        localizations?.darkModeSubtitle ??
                         'Toggle between light and dark themes',
                     trailing: Consumer<UserPreferenceProvider>(
                       builder: (context, userPreference, child) => Switch(
@@ -93,7 +95,6 @@ class _SettingScreenState extends State<SettingScreen> {
               const SizedBox(height: 16),
 
               // Language Settings Card
-
               Consumer<UserPreferenceProvider>(
                 builder: (context, userPreference, _) => RadioGroup<String>(
                   groupValue: userPreference.currentLanguage,
@@ -104,7 +105,8 @@ class _SettingScreenState extends State<SettingScreen> {
                   },
                   child: _buildSettingsCard(
                     icon: LucideIcons.languages,
-                    title: localizations?.languagePreferencesCardTitle ??
+                    title:
+                        localizations?.languagePreferencesCardTitle ??
                         'Language Preferences',
                     children: [
                       ...userPreference.languages.map(
@@ -131,14 +133,16 @@ class _SettingScreenState extends State<SettingScreen> {
                   _buildSettingsTile(
                     icon: LucideIcons.logOut,
                     title: localizations?.logoutTitle ?? 'Logout',
-                    subtitle: localizations?.logoutSubtitle ??
+                    subtitle:
+                        localizations?.logoutSubtitle ??
                         'Sign out of your account',
                     onTap: _showLogoutConfirmation,
                   ),
                   _buildSettingsTile(
                     icon: LucideIcons.lock,
                     title: localizations?.privacyTitle ?? 'Privacy',
-                    subtitle: localizations?.privacySubtitle ??
+                    subtitle:
+                        localizations?.privacySubtitle ??
                         'Manage your privacy settings',
                     onTap: () {
                       launchUrl(
@@ -164,9 +168,7 @@ class _SettingScreenState extends State<SettingScreen> {
   }) {
     return Card(
       elevation: 4,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -179,9 +181,9 @@ class _SettingScreenState extends State<SettingScreen> {
                 Text(
                   title,
                   style: ShadTheme.of(context).textTheme.h4.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: primaryColor,
-                      ),
+                    fontWeight: FontWeight.bold,
+                    color: primaryColor,
+                  ),
                 ),
               ],
             ),
@@ -201,23 +203,10 @@ class _SettingScreenState extends State<SettingScreen> {
     VoidCallback? onTap,
   }) {
     return ListTile(
-      leading: Icon(
-        icon,
-        color: primaryColor,
-      ),
-      title: Text(
-        title,
-        style: const TextStyle(
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      leading: Icon(icon, color: primaryColor),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: subtitle != null
-          ? Text(
-              subtitle,
-              style: const TextStyle(
-                color: Colors.grey,
-              ),
-            )
+          ? Text(subtitle, style: const TextStyle(color: Colors.grey))
           : null,
       trailing: trailing,
       onTap: onTap,
@@ -232,14 +221,10 @@ class _SettingScreenState extends State<SettingScreen> {
     showDialog(
       context: context,
       builder: (context) => Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
         padding: const EdgeInsets.all(16.0),
         child: ShadDialog(
-          title: Text(
-            localizations?.logoutDialogTitle ?? "Logout",
-          ),
+          title: Text(localizations?.logoutDialogTitle ?? "Logout"),
           description: Text(
             localizations?.logoutDialogDescription ??
                 "Are you sure you want to log out?",
@@ -249,9 +234,7 @@ class _SettingScreenState extends State<SettingScreen> {
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: Text(
-                localizations?.cancelButton ?? "Cancel",
-              ),
+              child: Text(localizations?.cancelButton ?? "Cancel"),
             ),
             Consumer<SettingsStateProvider>(
               builder: (context, settingsState, child) {
@@ -275,9 +258,7 @@ class _SettingScreenState extends State<SettingScreen> {
                             return;
                           }
                           if (!context.mounted) return;
-                          context.goNamed(
-                            AppUrls.authenticationScreen,
-                          );
+                          context.goNamed(AppUrls.authenticationScreen);
                         },
                   child: settingsState.isLoading
                       ? CircularProgressIndicator(
@@ -285,9 +266,7 @@ class _SettingScreenState extends State<SettingScreen> {
                             ShadTheme.of(context).colorScheme.primary,
                           ),
                         )
-                      : Text(
-                          localizations?.logoutButton ?? "Logout",
-                        ),
+                      : Text(localizations?.logoutButton ?? "Logout"),
                 );
               },
             ),

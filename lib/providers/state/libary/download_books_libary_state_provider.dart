@@ -128,8 +128,9 @@ class DownloadBooksLibaryStateProvider extends ChangeNotifier {
 
       final updatedBookModel = booksModel.copyWith(
         bookUrl: filePath,
-        thumbnail:
-            booksModel.thumbnail?.isNotEmpty ?? false ? picturePath : null,
+        thumbnail: booksModel.thumbnail?.isNotEmpty ?? false
+            ? picturePath
+            : null,
         updatedAt: DateTime.now(),
       );
 

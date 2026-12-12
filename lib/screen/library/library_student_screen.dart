@@ -47,9 +47,9 @@ class _LibraryStudentScreenState extends State<LibraryStudentScreen>
     // Add listener to sync tab changes with provider state
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
-        context
-            .read<LibaryStudentStateProvider>()
-            .setSelectedLibraryType(_libraryTypes[_tabController.index]);
+        context.read<LibaryStudentStateProvider>().setSelectedLibraryType(
+          _libraryTypes[_tabController.index],
+        );
       }
     });
   }
@@ -79,9 +79,7 @@ class _LibraryStudentScreenState extends State<LibraryStudentScreen>
                   builder: (context, value, child) {
                     return IconButton(
                       tooltip: value.isSearch ? 'Close search' : 'Search',
-                      icon: Icon(
-                        value.isSearch ? Icons.close : Icons.search,
-                      ),
+                      icon: Icon(value.isSearch ? Icons.close : Icons.search),
                       onPressed: () {
                         value.toggleSearch();
                       },
@@ -146,16 +144,11 @@ class _LibraryStudentScreenState extends State<LibraryStudentScreen>
             ],
           );
         } else if (value.isSearch && value.searched) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         } else {
           return const Text(
             'Personalized Library',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 20,
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
           );
         }
       },
@@ -172,20 +165,16 @@ class _LibraryStudentScreenState extends State<LibraryStudentScreen>
       developer.log("Not going to reach here ayee");
       _searchController.clear();
       if (mounted) {
-        context.pushNamed(AppUrls.searchBooksStudentScreen, extra: {
-          "searchQuery": searchQuery,
-          "books": books,
-        });
+        context.pushNamed(
+          AppUrls.searchBooksStudentScreen,
+          extra: {"searchQuery": searchQuery, "books": books},
+        );
       }
     } catch (e) {
       ShadAlert.destructive(
-        icon: Icon(
-          LucideIcons.circleAlert,
-        ),
+        icon: Icon(LucideIcons.circleAlert),
         title: const Text('Error'),
-        description: Text(
-          e.toString(),
-        ),
+        description: Text(e.toString()),
       );
     }
   }
@@ -213,9 +202,7 @@ class _BookListWidgetState extends State<BookListWidget> {
     return Consumer<BookProvider>(
       builder: (context, value, child) {
         if (value.loodingBook) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         } else if (value.books.isEmpty) {
           return const NoBooksFoundErrorWidget();
         } else {

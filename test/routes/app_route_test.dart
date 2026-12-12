@@ -32,12 +32,14 @@ void main() {
 
     when(mockFirebaseService.auth).thenReturn(mockFirebaseAuth);
     when(mockFirebaseAuth.currentUser).thenReturn(null);
-    when(mockInternetConnectivityService.checkConnectivity())
-        .thenAnswer((_) async => false);
+    when(
+      mockInternetConnectivityService.checkConnectivity(),
+    ).thenAnswer((_) async => false);
 
     di.injector.registerSingleton<FirebaseService>(mockFirebaseService);
     di.injector.registerSingleton<InternetConnectivityService>(
-        mockInternetConnectivityService);
+      mockInternetConnectivityService,
+    );
   });
 
   tearDown(() async {
@@ -45,8 +47,9 @@ void main() {
   });
 
   group('roleBasedRedirect', () {
-    testWidgets('offline connectivity routes /auth to /offline-library',
-        (tester) async {
+    testWidgets('offline connectivity routes /auth to /offline-library', (
+      tester,
+    ) async {
       final router = GoRouter(
         initialLocation: '/auth',
         routes: [

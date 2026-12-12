@@ -35,16 +35,16 @@ class DrawerWidget extends StatelessWidget {
             accountName: Text(
               user?.fullName ?? 'John Doe',
               style: ShadTheme.of(context).textTheme.h4.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: ShadTheme.of(context).colorScheme.background,
-                  ),
+                fontWeight: FontWeight.bold,
+                color: ShadTheme.of(context).colorScheme.background,
+              ),
             ),
             accountEmail: Text(
               user?.email ?? 'johndoe@example.com',
               style: ShadTheme.of(context).textTheme.p.copyWith(
-                    fontSize: 14,
-                    color: ShadTheme.of(context).colorScheme.background,
-                  ),
+                fontSize: 14,
+                color: ShadTheme.of(context).colorScheme.background,
+              ),
             ),
           ),
           // Navigation menu
@@ -52,9 +52,7 @@ class DrawerWidget extends StatelessWidget {
             child: ListView(
               children: [
                 ListTile(
-                  leading: const Icon(
-                    Icons.person_outline,
-                  ),
+                  leading: const Icon(Icons.person_outline),
                   title: Text(
                     AppLocalizations.of(context)?.profileDrawer ?? 'Profile',
                     style: ShadTheme.of(context).textTheme.table,
@@ -77,9 +75,7 @@ class DrawerWidget extends StatelessWidget {
                 //     },
                 //   ),
                 ListTile(
-                  leading: const Icon(
-                    LucideIcons.settings,
-                  ),
+                  leading: const Icon(LucideIcons.settings),
                   title: Text(
                     AppLocalizations.of(context)?.settingDrawer ?? 'Settings',
                     style: ShadTheme.of(context).textTheme.table,
@@ -89,9 +85,7 @@ class DrawerWidget extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(
-                    Icons.feedback_outlined,
-                  ),
+                  leading: const Icon(Icons.feedback_outlined),
                   title: Text(
                     AppLocalizations.of(context)?.feedbackDrawer ?? 'Feedback',
                     style: ShadTheme.of(context).textTheme.table,
@@ -121,7 +115,8 @@ class DrawerWidget extends StatelessWidget {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text(
-                                      'Could not send feedback. Please try again.'),
+                                    'Could not send feedback. Please try again.',
+                                  ),
                                 ),
                               );
                             }
@@ -131,9 +126,7 @@ class DrawerWidget extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(
-                    LucideIcons.loaderPinwheel,
-                  ),
+                  leading: const Icon(LucideIcons.loaderPinwheel),
                   title: Text(
                     AppLocalizations.of(context)?.teacherDrawer ?? 'Teacher',
                     style: ShadTheme.of(context).textTheme.table,
@@ -143,9 +136,7 @@ class DrawerWidget extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(
-                    LucideIcons.shell,
-                  ),
+                  leading: const Icon(LucideIcons.shell),
                   title: Text(
                     AppLocalizations.of(context)?.studentUnionDrawer ??
                         'Student Union',
@@ -156,9 +147,7 @@ class DrawerWidget extends StatelessWidget {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(
-                    LucideIcons.badgeInfo,
-                  ),
+                  leading: const Icon(LucideIcons.badgeInfo),
                   title: Text(
                     AppLocalizations.of(context)?.aboutDrawer ?? 'About',
                     style: ShadTheme.of(context).textTheme.table,

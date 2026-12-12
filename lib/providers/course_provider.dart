@@ -75,8 +75,10 @@ class CourseProvider extends ChangeNotifier {
       await for (final snapshot in snapshots) {
         if (snapshot.docs.isNotEmpty) {
           _courses = snapshot.docs
-              .map((doc) =>
-                  CoursesModel.fromJson(doc.data() as Map<String, dynamic>))
+              .map(
+                (doc) =>
+                    CoursesModel.fromJson(doc.data() as Map<String, dynamic>),
+              )
               .toList();
 
           lastDoc = snapshot.docs.last;
@@ -87,8 +89,11 @@ class CourseProvider extends ChangeNotifier {
         yield _courses;
       }
     } catch (e, s) {
-      developer.log('Error fetching courses with pagination',
-          error: e, stackTrace: s);
+      developer.log(
+        'Error fetching courses with pagination',
+        error: e,
+        stackTrace: s,
+      );
       _error = e.toString();
       yield [];
     }
@@ -96,8 +101,11 @@ class CourseProvider extends ChangeNotifier {
 
   // Search courses. No callers in lib/ today; limit param (default 50)
   // bounds the read for any future UI - raising it is a caller decision.
-  Future<List<CoursesModel>> searchCourses(String query,
-      {String? departmentId, int limit = 50}) async {
+  Future<List<CoursesModel>> searchCourses(
+    String query, {
+    String? departmentId,
+    int limit = 50,
+  }) async {
     try {
       Query queryRef = firebaseService.database
           .collection("courses")
@@ -112,8 +120,9 @@ class CourseProvider extends ChangeNotifier {
       final querySnapshot = await queryRef.limit(limit).get();
 
       return querySnapshot.docs
-          .map((doc) =>
-              CoursesModel.fromJson(doc.data() as Map<String, dynamic>))
+          .map(
+            (doc) => CoursesModel.fromJson(doc.data() as Map<String, dynamic>),
+          )
           .toList();
     } catch (e, s) {
       developer.log('Error searching courses', error: e, stackTrace: s);
@@ -124,8 +133,9 @@ class CourseProvider extends ChangeNotifier {
   // Update an existing course
   Future<void> updateCourse({required CoursesModel updatedCourse}) async {
     try {
-      final documentRef =
-          firebaseService.database.collection('courses').doc(updatedCourse.id);
+      final documentRef = firebaseService.database
+          .collection('courses')
+          .doc(updatedCourse.id);
 
       final docSnapshot = await documentRef.get();
 
@@ -196,8 +206,9 @@ class CourseProvider extends ChangeNotifier {
           .get();
 
       if (docSnapshot.exists) {
-        currentUserCourse =
-            CoursesModel.fromJson(docSnapshot.data() as Map<String, dynamic>);
+        currentUserCourse = CoursesModel.fromJson(
+          docSnapshot.data() as Map<String, dynamic>,
+        );
       }
     } catch (e, s) {
       developer.log('Error fetching course', error: e, stackTrace: s);

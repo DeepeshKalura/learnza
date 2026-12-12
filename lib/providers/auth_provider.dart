@@ -44,8 +44,10 @@ class AuthProvider extends ChangeNotifier {
   Future<void> getUser(String uid) async {
     log.i("Fetching user data for UID: $uid");
     try {
-      final userFromCollection =
-          await firebaseService.database.collection('users').doc(uid).get();
+      final userFromCollection = await firebaseService.database
+          .collection('users')
+          .doc(uid)
+          .get();
 
       if (!userFromCollection.exists) {
         log.w("User document not found in Firestore for UID: $uid");
@@ -56,7 +58,8 @@ class AuthProvider extends ChangeNotifier {
         userFromCollection.data() as Map<String, dynamic>,
       );
       log.i(
-          "Successfully fetched user: ${_user?.fullName} | Role: ${_user?.role.name}");
+        "Successfully fetched user: ${_user?.fullName} | Role: ${_user?.role.name}",
+      );
     } catch (e, s) {
       log.e("Failed to get user data for UID: $uid", error: e, stackTrace: s);
       rethrow;

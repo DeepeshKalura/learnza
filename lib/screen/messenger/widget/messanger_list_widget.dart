@@ -27,9 +27,11 @@ class MessengerListWidget extends StatelessWidget {
         ),
       ),
       title: Text(consumer.name),
-      subtitle: Text(consumer.source is UsersModel
-          ? consumer.source.email
-          : '${(consumer.source as GroupsModel).members.length} members'),
+      subtitle: Text(
+        consumer.source is UsersModel
+            ? consumer.source.email
+            : '${(consumer.source as GroupsModel).members.length} members',
+      ),
       onTap: onTap,
     );
   }

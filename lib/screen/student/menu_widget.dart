@@ -8,10 +8,7 @@ import '../../utils/theme.dart';
 class CustomNavigationRail extends StatelessWidget {
   final int selectedIndex;
 
-  const CustomNavigationRail({
-    super.key,
-    required this.selectedIndex,
-  });
+  const CustomNavigationRail({super.key, required this.selectedIndex});
 
   @override
   Widget build(BuildContext context) {
@@ -81,8 +78,9 @@ class CustomNavigationRail extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         decoration: BoxDecoration(
-          color:
-              isSelected ? primaryColor.withValues(alpha: 0.1) : Colors.transparent,
+          color: isSelected
+              ? primaryColor.withValues(alpha: 0.1)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
@@ -97,14 +95,11 @@ class CustomNavigationRail extends StatelessWidget {
             Text(
               label,
               style: ShadTheme.of(context).textTheme.table.copyWith(
-                    color: isSelected ? primaryColor : Colors.grey,
-                    fontWeight:
-                        isSelected ? FontWeight.bold : FontWeight.normal,
-                  ),
+                color: isSelected ? primaryColor : Colors.grey,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              ),
             ),
-            const SizedBox(
-              width: 9,
-            ),
+            const SizedBox(width: 9),
           ],
         ),
       ),

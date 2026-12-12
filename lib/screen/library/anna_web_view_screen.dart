@@ -12,11 +12,7 @@ import '../../model/books/books_model.dart';
 import '../../router/app_urls.dart';
 
 class AnnaWebViewScreen extends StatefulWidget {
-  const AnnaWebViewScreen({
-    super.key,
-    required this.url,
-    required this.book,
-  });
+  const AnnaWebViewScreen({super.key, required this.url, required this.book});
   final String url;
   final BooksModel book;
 
@@ -34,9 +30,7 @@ class _AnnaWebViewScreenState extends State<AnnaWebViewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Solve Captcha"),
-      ),
+      appBar: AppBar(title: const Text("Solve Captcha")),
       body: Column(
         children: <Widget>[
           Expanded(
@@ -68,11 +62,10 @@ class _AnnaWebViewScreenState extends State<AnnaWebViewScreen> {
 
                       await Future.delayed(const Duration(milliseconds: 40));
                       if (!context.mounted) return;
-                      context.pushReplacementNamed(AppUrls.downloadBookScreen,
-                          extra: {
-                            'bookUrl': downloadLink,
-                            'book': widget.book,
-                          });
+                      context.pushReplacementNamed(
+                        AppUrls.downloadBookScreen,
+                        extra: {'bookUrl': downloadLink, 'book': widget.book},
+                      );
                     } else {
                       debugPrint("Download link not found.");
                     }

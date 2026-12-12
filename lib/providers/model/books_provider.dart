@@ -6,12 +6,12 @@ import '../../service/firebase_service.dart';
 class BooksProvider {
   final FirebaseService firebaseService;
 
-  BooksProvider({
-    required this.firebaseService,
-  });
+  BooksProvider({required this.firebaseService});
 
   Future<List<BooksModel>> getBooksFromTheLernzaLibary(
-      String courseId, int year) async {
+    String courseId,
+    int year,
+  ) async {
     try {
       final snapShot = await firebaseService.database
           .collection('books')
@@ -38,8 +38,9 @@ class BooksProvider {
           .get();
 
       if (snapShot.docs.isNotEmpty) {
-        var a =
-            snapShot.docs.map((e) => BooksModel.fromJson(e.data())).toList();
+        var a = snapShot.docs
+            .map((e) => BooksModel.fromJson(e.data()))
+            .toList();
         developer.log("Literature Books: $a");
         return a;
       } else {

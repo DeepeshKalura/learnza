@@ -83,7 +83,9 @@ class MessengerStateProvider extends ChangeNotifier {
     notifyListeners();
     try {
       final page = await _messageProvider.getChatList(
-          startAfter: _lastChatDocument, limit: _chatListPageSize);
+        startAfter: _lastChatDocument,
+        limit: _chatListPageSize,
+      );
       // Dedup by conversation id absorbs entries shifted across the
       // page boundary by a concurrently-arrived message (append-only;
       // pull-to-refresh re-orders from page 1).
@@ -188,8 +190,9 @@ class MessengerStateProvider extends ChangeNotifier {
   }
 
   Future<bool> hasPermissionToCreateGroups() async {
-    final role =
-        await di.injector<model_users_provider.UsersProvider>().whichUser();
+    final role = await di
+        .injector<model_users_provider.UsersProvider>()
+        .whichUser();
     return role == UserRole.admin || role == UserRole.teacher;
   }
 }

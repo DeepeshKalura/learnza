@@ -33,7 +33,8 @@ class _SearchMessengerScreenState extends State<SearchMessengerScreen>
 
   void _handleTabChange() {
     context.read<MessengerStateProvider>().switchSearchType(
-        _tabController.index == 0 ? SearchType.people : SearchType.groups);
+      _tabController.index == 0 ? SearchType.people : SearchType.groups,
+    );
   }
 
   @override
@@ -94,13 +95,17 @@ class _SearchMessengerScreenState extends State<SearchMessengerScreen>
     );
   }
 
-  Widget _buildSearchResultsList(BuildContext context,
-      {required bool isGroups}) {
+  Widget _buildSearchResultsList(
+    BuildContext context, {
+    required bool isGroups,
+  }) {
     final provider = context.watch<MessengerStateProvider>();
-    final isLoading =
-        isGroups ? provider.isGroupsLoading : provider.isPeopleLoading;
-    final results =
-        isGroups ? provider.searchGroupsResults : provider.searchPeopleResults;
+    final isLoading = isGroups
+        ? provider.isGroupsLoading
+        : provider.isPeopleLoading;
+    final results = isGroups
+        ? provider.searchGroupsResults
+        : provider.searchPeopleResults;
     final query = _searchController.text.trim();
 
     if (isLoading) {
@@ -128,10 +133,7 @@ class _SearchMessengerScreenState extends State<SearchMessengerScreen>
             context.pushNamed(
               AppUrls.messageConsumerScreen,
               pathParameters: {'conversationId': consumer.id},
-              extra: {
-                'isGroup': consumer.isGroup,
-                'data': consumer.source,
-              },
+              extra: {'isGroup': consumer.isGroup, 'data': consumer.source},
             );
           },
         );

@@ -52,9 +52,9 @@ class StudentCouncilMemberCard extends StatelessWidget {
                   Text(
                     memberData["Position"] ?? '',
                     style: ShadTheme.of(context).textTheme.p.copyWith(
-                          color: Theme.of(context).primaryColor,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      color: Theme.of(context).primaryColor,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -67,10 +67,9 @@ class StudentCouncilMemberCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         memberData["Address"] ?? '',
-                        style: ShadTheme.of(context)
-                            .textTheme
-                            .small
-                            .copyWith(color: Colors.grey[600]),
+                        style: ShadTheme.of(
+                          context,
+                        ).textTheme.small.copyWith(color: Colors.grey[600]),
                       ),
                     ],
                   ),
@@ -85,9 +84,9 @@ class StudentCouncilMemberCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         memberData["Contact No."] ?? '',
-                        style: ShadTheme.of(context).textTheme.small.copyWith(
-                              color: Colors.grey[600],
-                            ),
+                        style: ShadTheme.of(
+                          context,
+                        ).textTheme.small.copyWith(color: Colors.grey[600]),
                       ),
                     ],
                   ),

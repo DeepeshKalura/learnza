@@ -130,9 +130,7 @@ class _ConsumerMessengerScreenState extends State<ConsumerMessengerScreen> {
             return Column(
               children: [
                 _buildCustomAppBar(context, interface),
-                Expanded(
-                  child: _buildMessagesList(context, chatProvider),
-                ),
+                Expanded(child: _buildMessagesList(context, chatProvider)),
                 _buildMessageInput(context, interface),
               ],
             );
@@ -143,7 +141,9 @@ class _ConsumerMessengerScreenState extends State<ConsumerMessengerScreen> {
   }
 
   Widget _buildCustomAppBar(
-      BuildContext context, MessengerInterface interface) {
+    BuildContext context,
+    MessengerInterface interface,
+  ) {
     return AppBar(
       leading: IconButton(
         icon: const Icon(Icons.arrow_back),
@@ -206,8 +206,8 @@ class _ConsumerMessengerScreenState extends State<ConsumerMessengerScreen> {
                             interface.isOnline
                                 ? "Online"
                                 : (interface.lastSeen != null
-                                    ? "Last seen ${interface.lastSeen}"
-                                    : "Offline"),
+                                      ? "Last seen ${interface.lastSeen}"
+                                      : "Offline"),
                             style: const TextStyle(fontSize: 12),
                           ),
                         ],
@@ -217,8 +217,8 @@ class _ConsumerMessengerScreenState extends State<ConsumerMessengerScreen> {
                       Text(
                         "Tap for group info",
                         style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                      )
-                    ]
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -320,7 +320,9 @@ class _ConsumerMessengerScreenState extends State<ConsumerMessengerScreen> {
   }
 
   Widget _buildMessageInput(
-      BuildContext context, MessengerInterface interface) {
+    BuildContext context,
+    MessengerInterface interface,
+  ) {
     final currentUserId = context.read<AuthProvider>().user?.uid ?? "";
 
     if (!interface.isGroup && interface.isUserBlocked(currentUserId)) {

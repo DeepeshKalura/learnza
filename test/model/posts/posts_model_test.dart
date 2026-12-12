@@ -109,9 +109,7 @@ void main() {
         authorId: 'author3',
         createdAt: now,
         parentCommentId: 'comment1',
-        metrics: const CommentMetrics(
-          likes: 10,
-        ),
+        metrics: const CommentMetrics(likes: 10),
       );
 
       final parentComment = CommentsModel(
@@ -121,9 +119,7 @@ void main() {
         authorId: 'author2',
         createdAt: now,
         replyCount: 1,
-        metrics: const CommentMetrics(
-          likes: 2,
-        ),
+        metrics: const CommentMetrics(likes: 2),
       );
 
       final post = PostsModel(

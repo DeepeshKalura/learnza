@@ -36,10 +36,7 @@ class GroupsErrorWidget extends StatelessWidget {
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 16),
-            ShadButton(
-              onPressed: onRetry,
-              child: const Text('Retry'),
-            ),
+            ShadButton(onPressed: onRetry, child: const Text('Retry')),
           ],
         ),
       ),

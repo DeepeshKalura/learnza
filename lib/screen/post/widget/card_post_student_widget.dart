@@ -22,8 +22,11 @@ class CardPostStudentWidget extends StatelessWidget {
   final PostsModel post;
   final UsersModel user;
 
-  const CardPostStudentWidget(
-      {super.key, required this.post, required this.user});
+  const CardPostStudentWidget({
+    super.key,
+    required this.post,
+    required this.user,
+  });
 
   void _deletePost(BuildContext context) {
     showShadDialog(
@@ -31,7 +34,8 @@ class CardPostStudentWidget extends StatelessWidget {
       builder: (context) => ShadDialog.alert(
         title: const Text('Delete Post'),
         description: const Text(
-            'Are you sure you want to delete this post? This action cannot be undone.'),
+          'Are you sure you want to delete this post? This action cannot be undone.',
+        ),
         actions: [
           ShadButton.outline(
             child: const Text('Cancel'),
@@ -62,8 +66,9 @@ class CardPostStudentWidget extends StatelessWidget {
     // StatelessWidget has no `mounted`, and context must not cross the
     // async gap.
     final box = context.findRenderObject() as RenderBox?;
-    final sharePositionOrigin =
-        box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+    final sharePositionOrigin = box != null
+        ? box.localToGlobal(Offset.zero) & box.size
+        : null;
 
     // A slight delay to give visual feedback before the share sheet appears
     Future.delayed(const Duration(milliseconds: 100), () {
@@ -97,18 +102,14 @@ class CardPostStudentWidget extends StatelessWidget {
     // Select only the uid: watch() rebuilt every visible card on ANY
     // AuthProvider notify (loading toggles, profile updates). Likes
     // refresh via the posts stream regardless of this subscription.
-    final currentUserUid =
-        context.select<AuthProvider, String?>((a) => a.user?.uid);
+    final currentUserUid = context.select<AuthProvider, String?>(
+      (a) => a.user?.uid,
+    );
     final isAuthor = currentUserUid == post.authorId;
     final isLiked = post.engagementMetrics.likes.contains(currentUserUid);
 
     return ShadCard(
-      border: const Border(
-        top: BorderSide(
-          color: primaryColor,
-          width: 4,
-        ),
-      ),
+      border: const Border(top: BorderSide(color: primaryColor, width: 4)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -139,8 +140,10 @@ class CardPostStudentWidget extends StatelessWidget {
                         ),
                         Text(
                           'Created on ${DateFormat('MMM d, yyyy').format(post.createdAt)}',
-                          style:
-                              TextStyle(color: Colors.grey[600], fontSize: 14),
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 14,
+                          ),
                         ),
                       ],
                     ),
@@ -161,8 +164,10 @@ class CardPostStudentWidget extends StatelessWidget {
                       onPressed: () {
                         if (currentUserUid != null) {
                           context.read<PostProvider>().toggleLike(
-                              post.id, currentUserUid,
-                              isCurrentlyLiked: isLiked);
+                            post.id,
+                            currentUserUid,
+                            isCurrentlyLiked: isLiked,
+                          );
                         }
                       },
                     ),
@@ -177,15 +182,15 @@ class CardPostStudentWidget extends StatelessWidget {
                         },
                         itemBuilder: (BuildContext context) =>
                             <PopupMenuEntry<String>>[
-                          const PopupMenuItem<String>(
-                            value: 'edit',
-                            child: Text('Edit'),
-                          ),
-                          const PopupMenuItem<String>(
-                            value: 'delete',
-                            child: Text('Delete'),
-                          ),
-                        ],
+                              const PopupMenuItem<String>(
+                                value: 'edit',
+                                child: Text('Edit'),
+                              ),
+                              const PopupMenuItem<String>(
+                                value: 'delete',
+                                child: Text('Delete'),
+                              ),
+                            ],
                       ),
                   ],
                 ),
@@ -193,9 +198,7 @@ class CardPostStudentWidget extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12.0,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -268,10 +271,7 @@ class CardPostStudentWidget extends StatelessWidget {
                 padding: EdgeInsets.all(8.0),
                 child: CircleAvatar(
                   backgroundColor: Colors.black54,
-                  child: Icon(
-                    Icons.arrow_back,
-                    color: Colors.white,
-                  ),
+                  child: Icon(Icons.arrow_back, color: Colors.white),
                 ),
               ),
             ),
@@ -284,10 +284,9 @@ class CardPostStudentWidget extends StatelessWidget {
                     ? CachedNetworkImage(
                         imageUrl: post.thumbnailUrl!,
                         width: double.infinity,
-                        fit: BoxFit.cover)
-                    : Container(
-                        color: Colors.grey.shade200,
-                      ),
+                        fit: BoxFit.cover,
+                      )
+                    : Container(color: Colors.grey.shade200),
               ),
             ),
           ),
@@ -299,10 +298,9 @@ class CardPostStudentWidget extends StatelessWidget {
                 children: [
                   Text(
                     post.title,
-                    style: Theme.of(context)
-                        .textTheme
-                        .headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -315,18 +313,23 @@ class CardPostStudentWidget extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(user.fullName,
-                              style: Theme.of(context).textTheme.titleMedium),
                           Text(
-                              'Published on ${DateFormat('MMMM d, yyyy').format(post.createdAt)}',
-                              style: Theme.of(context).textTheme.bodySmall),
+                            user.fullName,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          Text(
+                            'Published on ${DateFormat('MMMM d, yyyy').format(post.createdAt)}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
                         ],
                       ),
                     ],
                   ),
                   const SizedBox(height: 20),
-                  Text(post.content,
-                      style: Theme.of(context).textTheme.bodyLarge),
+                  Text(
+                    post.content,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
                 ],
               ),
             ),

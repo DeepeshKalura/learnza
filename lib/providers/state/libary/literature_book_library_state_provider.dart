@@ -21,8 +21,11 @@ class LiteratureBookLibraryStateProvider extends ChangeNotifier {
         _books = await di.injector.get<BooksProvider>().getLiteratureBooks();
       }
     } catch (e, s) {
-      developer.log('getBooksWithSpecificCourseAndYear',
-          error: e, stackTrace: s);
+      developer.log(
+        'getBooksWithSpecificCourseAndYear',
+        error: e,
+        stackTrace: s,
+      );
       rethrow;
     } finally {
       isLoadingBooks = false;

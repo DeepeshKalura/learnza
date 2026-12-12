@@ -26,10 +26,8 @@ sealed class GroupsModel with _$GroupsModel {
 
 @freezed
 sealed class GroupMember with _$GroupMember {
-  const factory GroupMember({
-    required String id,
-    required GroupRole role,
-  }) = _GroupMember;
+  const factory GroupMember({required String id, required GroupRole role}) =
+      _GroupMember;
 
   factory GroupMember.fromJson(Map<String, dynamic> json) =>
       _$GroupMemberFromJson(json);

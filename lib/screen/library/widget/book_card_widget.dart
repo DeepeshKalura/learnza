@@ -83,13 +83,13 @@ class _BookDownloadScreenState extends State<BookDownloadScreen> {
                           borderRadius: BorderRadius.circular(15),
                           image:
                               widget.booksModel.thumbnail?.isNotEmpty ?? false
-                                  ? DecorationImage(
-                                      image: CachedNetworkImageProvider(
-                                        widget.booksModel.thumbnail!,
-                                      ),
-                                      fit: BoxFit.cover,
-                                    )
-                                  : null,
+                              ? DecorationImage(
+                                  image: CachedNetworkImageProvider(
+                                    widget.booksModel.thumbnail!,
+                                  ),
+                                  fit: BoxFit.cover,
+                                )
+                              : null,
                         ),
                         child: widget.booksModel.thumbnail?.isEmpty ?? true
                             ? Center(
@@ -118,10 +118,9 @@ class _BookDownloadScreenState extends State<BookDownloadScreen> {
                             if (provider.isDownloading)
                               Text(
                                 "Book is downloading, please wait",
-                                style:
-                                    ShadTheme.of(context).textTheme.p.copyWith(
-                                          color: dangerColor,
-                                        ),
+                                style: ShadTheme.of(
+                                  context,
+                                ).textTheme.p.copyWith(color: dangerColor),
                               ),
                             const SizedBox(height: 12),
                             Text(
@@ -147,9 +146,9 @@ class _BookDownloadScreenState extends State<BookDownloadScreen> {
                                       onPressed: provider.cancelDownload,
                                       child: Text(
                                         'Cancel Download',
-                                        style: ShadTheme.of(context)
-                                            .textTheme
-                                            .list,
+                                        style: ShadTheme.of(
+                                          context,
+                                        ).textTheme.list,
                                       ),
                                     ),
                                   ),
@@ -163,9 +162,9 @@ class _BookDownloadScreenState extends State<BookDownloadScreen> {
                                       ),
                                       child: Text(
                                         'Download Book',
-                                        style: ShadTheme.of(context)
-                                            .textTheme
-                                            .list,
+                                        style: ShadTheme.of(
+                                          context,
+                                        ).textTheme.list,
                                       ),
                                     ),
                                   ),

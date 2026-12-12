@@ -88,12 +88,7 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
         id: groupId,
         name: _groupNameController.text.trim(),
         description: _groupDescriptionController.text.trim(),
-        members: [
-          GroupMember(
-            id: currentUser.uid,
-            role: GroupRole.admin,
-          ),
-        ],
+        members: [GroupMember(id: currentUser.uid, role: GroupRole.admin)],
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
         privacy: _selectedPrivacy,
@@ -106,16 +101,10 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
       _resetForm();
       if (!mounted) return;
       context.pop();
-      _showSuccessSnackBar(
-        context,
-        'Group $createdName created successfully',
-      );
+      _showSuccessSnackBar(context, 'Group $createdName created successfully');
     } catch (e) {
       if (!mounted) return;
-      _showErrorSnackBar(
-        context,
-        'Failed to create group: ${e.toString()}',
-      );
+      _showErrorSnackBar(context, 'Failed to create group: ${e.toString()}');
     }
   }
 
@@ -154,10 +143,7 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
         ],
         radius: BorderRadius.circular(10),
         actionsAxis: Axis.horizontal,
-        title: const Text(
-          'Create Group',
-          textAlign: TextAlign.left,
-        ),
+        title: const Text('Create Group', textAlign: TextAlign.left),
         actions: _buildDialogActions(),
         child: _buildDialogContent(),
       ),
@@ -172,10 +158,7 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
           _resetForm();
           context.pop();
         },
-        child: Text(
-          'Cancel',
-          style: ShadTheme.of(context).textTheme.p,
-        ),
+        child: Text('Cancel', style: ShadTheme.of(context).textTheme.p),
       ),
       Consumer<GroupsStateProvider>(
         builder: (context, provider, _) => ShadButton(
@@ -184,13 +167,14 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
           child: provider.isLoading
               ? Center(
                   child: CircularProgressIndicator(
-                      color: ShadTheme.of(context).colorScheme.background),
+                    color: ShadTheme.of(context).colorScheme.background,
+                  ),
                 )
               : Text(
                   'Create',
                   style: ShadTheme.of(context).textTheme.p.copyWith(
-                        color: ShadTheme.of(context).colorScheme.background,
-                      ),
+                    color: ShadTheme.of(context).colorScheme.background,
+                  ),
                 ),
         ),
       ),
@@ -225,16 +209,11 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
         }
 
         if (_error != null) {
-          return GroupsErrorWidget(
-            error: _error!,
-            onRetry: _loadGroups,
-          );
+          return GroupsErrorWidget(error: _error!, onRetry: _loadGroups);
         }
 
         if (provider.groups.isEmpty) {
-          return const Center(
-            child: Text('No groups found'),
-          );
+          return const Center(child: Text('No groups found'));
         }
 
         return ListView.builder(
@@ -269,9 +248,9 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
                   end: Alignment.bottomRight,
                   colors: [
                     ShadTheme.of(context).colorScheme.muted,
-                    ShadTheme.of(context).colorScheme.muted.withValues(
-                          alpha: 0.5,
-                        ), // More contrast
+                    ShadTheme.of(
+                      context,
+                    ).colorScheme.muted.withValues(alpha: 0.5), // More contrast
                   ],
                   stops: const [0.2, 1.0], // Gradient distribution
                 ),
@@ -284,7 +263,9 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
                     right: 12,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: group.privacy == GroupPrivacy.private
                             ? Colors.black.withValues(alpha: 0.1)
@@ -315,11 +296,11 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
                                 ? 'Private'
                                 : 'Public',
                             style: ShadTheme.of(context).textTheme.p.copyWith(
-                                  fontSize: 12,
-                                  color: group.privacy == GroupPrivacy.private
-                                      ? Colors.black54
-                                      : Colors.green,
-                                ),
+                              fontSize: 12,
+                              color: group.privacy == GroupPrivacy.private
+                                  ? Colors.black54
+                                  : Colors.green,
+                            ),
                           ),
                         ],
                       ),
@@ -345,22 +326,17 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
                           ),
                           child: CircleAvatar(
                             radius: 32, // Larger avatar
-                            backgroundColor: ShadTheme.of(context)
-                                .colorScheme
-                                .primary
-                                .withValues(alpha: 0.1),
+                            backgroundColor: ShadTheme.of(
+                              context,
+                            ).colorScheme.primary.withValues(alpha: 0.1),
                             backgroundImage: group.imageUrl != null
                                 ? NetworkImage(group.imageUrl!)
                                 : null,
                             child: group.imageUrl == null
                                 ? Text(
                                     group.name.substring(0, 2).toUpperCase(),
-                                    style: ShadTheme.of(context)
-                                        .textTheme
-                                        .large
-                                        .copyWith(
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                                    style: ShadTheme.of(context).textTheme.large
+                                        .copyWith(fontWeight: FontWeight.bold),
                                   )
                                 : null,
                           ),
@@ -373,9 +349,7 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
                             children: [
                               Text(
                                 group.name,
-                                style: ShadTheme.of(context)
-                                    .textTheme
-                                    .large
+                                style: ShadTheme.of(context).textTheme.large
                                     .copyWith(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 18, // Larger font
@@ -399,14 +373,15 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
                                     '${group.members.length} members',
                                   ),
                                   Container(
-                                      height: 16,
-                                      width: 1,
-                                      margin: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                      ),
-                                      color: ShadTheme.of(context)
-                                          .colorScheme
-                                          .secondary),
+                                    height: 16,
+                                    width: 1,
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    color: ShadTheme.of(
+                                      context,
+                                    ).colorScheme.secondary,
+                                  ),
                                   _buildStat(
                                     context,
                                     Icons.calendar_today_outlined,
@@ -446,16 +421,11 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          icon,
-          size: 16,
-        ),
+        Icon(icon, size: 16),
         const SizedBox(width: 6),
         Text(
           text,
-          style: ShadTheme.of(context).textTheme.p.copyWith(
-                fontSize: 13,
-              ),
+          style: ShadTheme.of(context).textTheme.p.copyWith(fontSize: 13),
         ),
       ],
     );
@@ -549,9 +519,7 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
               onTap: groupsProvider.pickGroupAvatarImage,
               child: const CircleAvatar(
                 maxRadius: 28,
-                child: Icon(
-                  Icons.image,
-                ),
+                child: Icon(Icons.image),
               ),
             );
           },
@@ -598,9 +566,7 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
       id: 'groupDescription',
       label: const Text("Description"),
       controller: _groupDescriptionController,
-      placeholder: const Text(
-        'Optional group description',
-      ),
+      placeholder: const Text('Optional group description'),
       maxLines: 4,
     );
   }
@@ -612,19 +578,14 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
       children: [
         const Text(
           'Group Privacy',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
         ),
         const Expanded(child: SizedBox(width: 12)),
         Align(
           alignment: Alignment.topRight,
           child: ShadSelect<GroupPrivacy>(
             controller: _popoverController,
-            placeholder: const Text(
-              'Select Privacy',
-            ),
+            placeholder: const Text('Select Privacy'),
             initialValue: _selectedPrivacy,
             options: [
               ...GroupPrivacy.values.map(
@@ -636,22 +597,17 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
                     children: [
                       Text(
                         _getPrivacyDisplayText(privacy),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: const TextStyle(fontWeight: FontWeight.w500),
                       ),
                       Text(
                         _getPrivacyDescription(privacy),
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey[600],
-                        ),
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                       ),
                       if (privacy != GroupPrivacy.values.last) const Divider(),
                     ],
                   ),
                 ),
-              )
+              ),
             ],
             selectedOptionBuilder: (context, value) {
               return Text(_getPrivacyDisplayText(value));

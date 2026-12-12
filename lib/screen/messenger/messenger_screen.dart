@@ -28,9 +28,7 @@ class _MessengerScreenState extends State<MessengerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: const DrawerWidget(
-        currentIndex: 2,
-      ),
+      drawer: const DrawerWidget(currentIndex: 2),
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
@@ -67,7 +65,7 @@ class _MessengerScreenState extends State<MessengerScreen> {
                     },
                   );
                 },
-              )
+              ),
             ],
           ),
           SliverFillRemaining(
@@ -101,7 +99,8 @@ class _MessengerScreenState extends State<MessengerScreen> {
                       return false;
                     },
                     child: ListView.builder(
-                      itemCount: provider.chatList.length +
+                      itemCount:
+                          provider.chatList.length +
                           (provider.isLoadingMoreChats ? 1 : 0),
                       itemBuilder: (context, index) {
                         if (index >= provider.chatList.length) {
@@ -111,8 +110,9 @@ class _MessengerScreenState extends State<MessengerScreen> {
                               child: SizedBox(
                                 width: 20,
                                 height: 20,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               ),
                             ),
                           );

@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../model/groups/groups_model.dart';
 import '../../service/firebase_service.dart';
+
 // TODO: add sentry on this provider
 
 class GroupsProvider {
@@ -17,8 +18,10 @@ class GroupsProvider {
 
   // CRUD Operations
 
-  Future<List<GroupsModel>> getGroups(
-      {int limit = 10, DocumentSnapshot? startAfter}) async {
+  Future<List<GroupsModel>> getGroups({
+    int limit = 10,
+    DocumentSnapshot? startAfter,
+  }) async {
     try {
       // final userId = firebaseService.auth.currentUser!.uid;
       // TODO: Please add the spearte group for the user
@@ -37,9 +40,7 @@ class GroupsProvider {
           for (var element in value.docs) {
             developer.log('elemenbt ${element.data()}');
             groups.add(
-              GroupsModel.fromJson(
-                element.data() as Map<String, dynamic>,
-              ),
+              GroupsModel.fromJson(element.data() as Map<String, dynamic>),
             );
           }
         }
@@ -62,10 +63,12 @@ class GroupsProvider {
         'imageUrl': groupsModel.imageUrl,
         'coverImageUrl': groupsModel.coverImageUrl,
         'members': groupsModel.members
-            .map((member) => {
-                  'id': member.id,
-                  'role': member.role.name, // Custom serialization for enum
-                })
+            .map(
+              (member) => {
+                'id': member.id,
+                'role': member.role.name, // Custom serialization for enum
+              },
+            )
             .toList(),
         // Denormalized uid list for future member-scoped rules
         // (request.auth.uid in resource.data.memberIds). Prep only:
@@ -79,9 +82,7 @@ class GroupsProvider {
       await firebaseService.database
           .collection("groups")
           .doc(groupsModel.id)
-          .set(
-            groupJson,
-          );
+          .set(groupJson);
     } catch (e, s) {
       developer.log('Error creating groups', error: e, stackTrace: s);
       rethrow;
@@ -94,10 +95,12 @@ class GroupsProvider {
           .collection("groups")
           .doc(groupsModel.id)
           .update({
-        ...groupsModel.toJson(),
-        'nameLower': groupsModel.nameLower,
-        'memberIds': groupsModel.members.map((member) => member.id).toList(),
-      });
+            ...groupsModel.toJson(),
+            'nameLower': groupsModel.nameLower,
+            'memberIds': groupsModel.members
+                .map((member) => member.id)
+                .toList(),
+          });
     } catch (e, s) {
       developer.log('Error updating groups', error: e, stackTrace: s);
     }
@@ -107,8 +110,10 @@ class GroupsProvider {
   /// in message_provider). Null when missing; errors throw. Used by
   /// the messenger route fetch-by-id fallback.
   Future<GroupsModel?> getGroupById(String groupId) async {
-    final doc =
-        await firebaseService.database.collection('groups').doc(groupId).get();
+    final doc = await firebaseService.database
+        .collection('groups')
+        .doc(groupId)
+        .get();
     if (!doc.exists || doc.data() == null) return null;
     return GroupsModel.fromJson(doc.data()!);
   }
@@ -124,7 +129,8 @@ class GroupsProvider {
   Future<String> uploadGroupImage(XFile imageFile, String groupId) async {
     try {
       var storageRef = firebaseService.storage.ref().child(
-          'group_images/$groupId/${DateTime.now().millisecondsSinceEpoch}');
+        'group_images/$groupId/${DateTime.now().millisecondsSinceEpoch}',
+      );
 
       await storageRef.putFile(File(imageFile.path));
       return await storageRef.getDownloadURL();
@@ -134,8 +140,10 @@ class GroupsProvider {
     }
   }
 
-  Future<List<GroupsModel>> searchGroupsByName(String query,
-      {int limit = 20}) async {
+  Future<List<GroupsModel>> searchGroupsByName(
+    String query, {
+    int limit = 20,
+  }) async {
     if (query.isEmpty) return [];
 
     query = query.toLowerCase().trim();
@@ -156,8 +164,9 @@ class GroupsProvider {
           .limit(limit)
           .get();
 
-      final prefixResults =
-          snapshot.docs.map((doc) => GroupsModel.fromJson(doc.data())).toList();
+      final prefixResults = snapshot.docs
+          .map((doc) => GroupsModel.fromJson(doc.data()))
+          .toList();
       if (prefixResults.isNotEmpty) return prefixResults;
 
       final allGroups = await _fetchAllGroups();
@@ -172,11 +181,14 @@ class GroupsProvider {
   }
 
   Future<List<GroupsModel>> _fetchAllGroups() async {
-    final snapshot =
-        await firebaseService.database.collection('groups').limit(100).get();
+    final snapshot = await firebaseService.database
+        .collection('groups')
+        .limit(100)
+        .get();
 
-    final groups =
-        snapshot.docs.map((doc) => GroupsModel.fromJson(doc.data())).toList();
+    final groups = snapshot.docs
+        .map((doc) => GroupsModel.fromJson(doc.data()))
+        .toList();
 
     return groups;
   }

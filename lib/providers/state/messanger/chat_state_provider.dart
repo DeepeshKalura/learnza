@@ -20,8 +20,8 @@ class ChatStateProvider extends ChangeNotifier {
 
   final MessageProvider _messageProvider = di.injector<MessageProvider>();
   final FileService _fileService = di.injector<FileService>();
-  final NotificationService _notificationService =
-      di.injector<NotificationService>();
+  final NotificationService _notificationService = di
+      .injector<NotificationService>();
 
   late final StreamSubscription<List<MessagesModel>> _messageSubscription;
   final ScrollController scrollController = ScrollController();
@@ -47,29 +47,34 @@ class ChatStateProvider extends ChangeNotifier {
         ? _messageProvider.getGroupMessagesStream(conversationId)
         : _messageProvider.getPrivateMessagesStream(conversationId);
 
-    _messageSubscription = stream.listen((newMessages) async {
-      // Make this async
-      _messages = _mergeMessages(_messages, newMessages);
+    _messageSubscription = stream.listen(
+      (newMessages) async {
+        // Make this async
+        _messages = _mergeMessages(_messages, newMessages);
 
-      // --- START OF FIX ---
-      // We no longer need to manually set the _lastDocument here.
-      // The pagination logic in _fetchMoreMessages will handle it correctly.
-      // This removes the line that was causing the crash.
-      // --- END OF FIX ---
+        // --- START OF FIX ---
+        // We no longer need to manually set the _lastDocument here.
+        // The pagination logic in _fetchMoreMessages will handle it correctly.
+        // This removes the line that was causing the crash.
+        // --- END OF FIX ---
 
-      if (_isLoading) {
+        if (_isLoading) {
+          _isLoading = false;
+        }
+        notifyListeners();
+      },
+      onError: (error, stackTrace) {
         _isLoading = false;
-      }
-      notifyListeners();
-    }, onError: (error, stackTrace) {
-      _isLoading = false;
-      log.e("Error in chat stream", error: error, stackTrace: stackTrace);
-      notifyListeners();
-    });
+        log.e("Error in chat stream", error: error, stackTrace: stackTrace);
+        notifyListeners();
+      },
+    );
   }
 
   List<MessagesModel> _mergeMessages(
-      List<MessagesModel> oldMessages, List<MessagesModel> newMessages) {
+    List<MessagesModel> oldMessages,
+    List<MessagesModel> newMessages,
+  ) {
     var messageMap = <String, MessagesModel>{};
     for (var msg in oldMessages) {
       messageMap[msg.id] = msg;

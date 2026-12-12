@@ -51,8 +51,9 @@ class BooksCardLibraryStudentWidgetState
     return Container(
       width: 150,
       height: 250,
-      color:
-          widget.booksModel.founded ? Colors.grey.shade200 : Colors.red.shade50,
+      color: widget.booksModel.founded
+          ? Colors.grey.shade200
+          : Colors.red.shade50,
       child: Icon(
         Icons.book_outlined,
         size: 50,
@@ -128,9 +129,9 @@ class BooksCardLibraryStudentWidgetState
                     widget.booksModel.bookTitle ?? "No title available",
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: ShadTheme.of(context).textTheme.h4.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                    style: ShadTheme.of(
+                      context,
+                    ).textTheme.h4.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -169,10 +170,7 @@ class BooksCardLibraryStudentWidgetState
                 padding: EdgeInsets.all(8.0),
                 child: CircleAvatar(
                   backgroundColor: Colors.black54,
-                  child: Icon(
-                    LucideIcons.arrowLeft,
-                    color: Colors.white,
-                  ),
+                  child: Icon(LucideIcons.arrowLeft, color: Colors.white),
                 ),
               ),
             ),
@@ -195,16 +193,16 @@ class BooksCardLibraryStudentWidgetState
                 children: [
                   Text(
                     widget.booksModel.bookTitle ?? "No title available",
-                    style: ShadTheme.of(context).textTheme.p.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                    style: ShadTheme.of(
+                      context,
+                    ).textTheme.p.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     "by ${widget.booksModel.author}",
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: Colors.grey.shade700,
-                        ),
+                      color: Colors.grey.shade700,
+                    ),
                   ),
                   const SizedBox(height: 16),
 
@@ -229,93 +227,85 @@ class BooksCardLibraryStudentWidgetState
               onPressed: bookProvider.isDancingBook
                   ? null
                   : !widget.isDownloading
-                      ? () {
-                          context.pushNamed(
-                            AppUrls.readBookReadScreen,
+                  ? () {
+                      context.pushNamed(
+                        AppUrls.readBookReadScreen,
+                        extra: {'book': widget.booksModel},
+                      );
+                    }
+                  : widget.booksModel.founded
+                  ? () async {
+                      if (!widget.isAnnaBook) {
+                        if (mounted) {
+                          context.pushReplacementNamed(
+                            AppUrls.downloadBookScreen,
                             extra: {
+                              'bookUrl': widget.booksModel.bookUrl,
                               'book': widget.booksModel,
                             },
                           );
                         }
-                      : widget.booksModel.founded
-                          ? () async {
-                              if (!widget.isAnnaBook) {
-                                if (mounted) {
+                      } else {
+                        var book = await context
+                            .read<BookProvider>()
+                            .checkAnnaBookInLernzaLibary(widget.booksModel.id);
+
+                        if (book == null) {
+                          di.injector
+                              .get<AnnasArchieveService>()
+                              .getDownloadUrl(widget.booksModel.bookUrl)
+                              .then((value) async {
+                                if (!context.mounted) return;
+                                if (value['url'] != null) {
                                   context.pushReplacementNamed(
-                                    AppUrls.downloadBookScreen,
+                                    AppUrls.annaWebViewScreen,
                                     extra: {
-                                      'bookUrl': widget.booksModel.bookUrl,
-                                      'book': widget.booksModel,
+                                      'url': value['url'],
+                                      'book': widget.booksModel.copyWith(
+                                        description: value['description'],
+                                      ),
                                     },
                                   );
-                                }
-                              } else {
-                                var book = await context
-                                    .read<BookProvider>()
-                                    .checkAnnaBookInLernzaLibary(
-                                      widget.booksModel.id,
-                                    );
-
-                                if (book == null) {
-                                  di.injector
-                                      .get<AnnasArchieveService>()
-                                      .getDownloadUrl(widget.booksModel.bookUrl)
-                                      .then((value) async {
-                                    if (!context.mounted) return;
-                                    if (value['url'] != null) {
-                                      context.pushReplacementNamed(
-                                        AppUrls.annaWebViewScreen,
-                                        extra: {
-                                          'url': value['url'],
-                                          'book': widget.booksModel.copyWith(
-                                            description: value['description'],
-                                          ),
-                                        },
-                                      );
-                                    } else {
-                                      ShadToaster.of(context).show(
-                                        ShadToast.destructive(
-                                          title:
-                                              const Text('Book Not Available'),
-                                          description: const Text(
-                                              'Sorry, this book is currently not available in the library.'),
-                                          action: ShadButton.outline(
-                                            child: const Text(
-                                              'Ok',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                              ),
-                                            ),
-                                            onPressed: () =>
-                                                ShadToaster.of(context).hide(),
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                  });
                                 } else {
-                                  if (context.mounted) {
-                                    context.pushReplacementNamed(
-                                      AppUrls.downloadBookScreen,
-                                      extra: {
-                                        'bookUrl': widget.booksModel.bookUrl,
-                                        'book': widget.booksModel,
-                                      },
-                                    );
-                                  }
+                                  ShadToaster.of(context).show(
+                                    ShadToast.destructive(
+                                      title: const Text('Book Not Available'),
+                                      description: const Text(
+                                        'Sorry, this book is currently not available in the library.',
+                                      ),
+                                      action: ShadButton.outline(
+                                        child: const Text(
+                                          'Ok',
+                                          style: TextStyle(color: Colors.white),
+                                        ),
+                                        onPressed: () =>
+                                            ShadToaster.of(context).hide(),
+                                      ),
+                                    ),
+                                  );
                                 }
-                              }
-                            }
-                          : null,
+                              });
+                        } else {
+                          if (context.mounted) {
+                            context.pushReplacementNamed(
+                              AppUrls.downloadBookScreen,
+                              extra: {
+                                'bookUrl': widget.booksModel.bookUrl,
+                                'book': widget.booksModel,
+                              },
+                            );
+                          }
+                        }
+                      }
+                    }
+                  : null,
               child: bookProvider.isDancingBook
                   ? const Center(
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                      ),
+                      child: CircularProgressIndicator(color: Colors.white),
                     )
                   : widget.isDownloading
-                      ? const Text("Download Book")
-                      : const Text('Read Now'),
+                  ? const Text("Download Book")
+                  : const Text('Read Now'),
             );
           },
         ),

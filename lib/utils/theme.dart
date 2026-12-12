@@ -31,9 +31,7 @@ final lightThemeData = ShadThemeData(
     input: Color.fromRGBO(212, 212, 212, 1), // HSL(240, 6%, 83%)
     ring: Color.fromRGBO(122, 158, 212, 1), // HSL(238, 24%, 75%)
   ),
-  textTheme: ShadTextTheme.fromGoogleFont(
-    GoogleFonts.robotoCondensed,
-  ),
+  textTheme: ShadTextTheme.fromGoogleFont(GoogleFonts.robotoCondensed),
 );
 
 final darkThemeData = ShadThemeData(
@@ -59,7 +57,5 @@ final darkThemeData = ShadThemeData(
     input: Color.fromRGBO(45, 45, 45, 1), // HSL(240, 9%, 18%)
     ring: Color.fromRGBO(61, 119, 204, 1), // HSL(238, 86%, 40%)
   ),
-  textTheme: ShadTextTheme.fromGoogleFont(
-    GoogleFonts.robotoCondensed,
-  ),
+  textTheme: ShadTextTheme.fromGoogleFont(GoogleFonts.robotoCondensed),
 );

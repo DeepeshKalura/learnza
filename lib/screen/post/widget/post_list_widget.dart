@@ -24,8 +24,9 @@ class _PostsListWidgetState extends State<PostsListWidget> {
   @override
   void initState() {
     super.initState();
-    _postsStream =
-        context.read<PostProvider>().getPostsAndUsersWithPagination(20);
+    _postsStream = context.read<PostProvider>().getPostsAndUsersWithPagination(
+      20,
+    );
   }
 
   @override
@@ -41,9 +42,7 @@ class _PostsListWidgetState extends State<PostsListWidget> {
         }
 
         if (snapshot.hasError) {
-          return Center(
-            child: Text('Error: ${snapshot.error}'),
-          );
+          return Center(child: Text('Error: ${snapshot.error}'));
         }
 
         if (!snapshot.hasData || snapshot.data!.isEmpty) {

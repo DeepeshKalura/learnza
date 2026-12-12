@@ -26,119 +26,124 @@ class _UserLibraryScreenState extends State<UserLibraryScreen> {
     final user = context.read<AuthProvider>().user;
     final localizations = AppLocalizations.of(context)!;
 
-    return LayoutBuilder(builder: (context, constrain) {
-      final isWeb = constrain.maxWidth > 600;
-      return Scaffold(
-        key: _scaffoldKey,
-        drawer: const DrawerWidget(
-          currentIndex: 1,
-        ),
-        body: CustomScrollView(
-          slivers: [
-            SliverAppBar(
-              pinned: false,
-              snap: true,
-              floating: true,
-              leading: isWeb
-                  ? null
-                  : IconButton(
-                      icon: const Icon(LucideIcons.menu),
-                      onPressed: () {
-                        _scaffoldKey.currentState!.openDrawer();
+    return LayoutBuilder(
+      builder: (context, constrain) {
+        final isWeb = constrain.maxWidth > 600;
+        return Scaffold(
+          key: _scaffoldKey,
+          drawer: const DrawerWidget(currentIndex: 1),
+          body: CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                pinned: false,
+                snap: true,
+                floating: true,
+                leading: isWeb
+                    ? null
+                    : IconButton(
+                        icon: const Icon(LucideIcons.menu),
+                        onPressed: () {
+                          _scaffoldKey.currentState!.openDrawer();
+                        },
+                      ),
+                title: Text(localizations.libraryHallTitle),
+                titleTextStyle: ShadTheme.of(context).textTheme.h3,
+                actions: [
+                  if (isWeb)
+                    buildNavigationItem(
+                      context,
+                      icon: Icons.home_outlined,
+                      label:
+                          AppLocalizations.of(context)?.homeNavigationBar ??
+                          'Home',
+                      index: 0,
+                      selectedIndex: 1,
+                      primaryColor: primaryColor,
+                      tap: () {
+                        context.pushReplacementNamed(AppUrls.postStudentScreen);
                       },
                     ),
-              title: Text(localizations.libraryHallTitle),
-              titleTextStyle: ShadTheme.of(context).textTheme.h3,
-              actions: [
-                if (isWeb)
-                  buildNavigationItem(
-                    context,
-                    icon: Icons.home_outlined,
-                    label: AppLocalizations.of(context)?.homeNavigationBar ??
-                        'Home',
-                    index: 0,
-                    selectedIndex: 1,
-                    primaryColor: primaryColor,
-                    tap: () {
-                      context.pushReplacementNamed(AppUrls.postStudentScreen);
-                    },
-                  ),
-                if (isWeb)
-                  buildNavigationItem(
-                    context,
-                    icon: Icons.library_books,
-                    label: AppLocalizations.of(context)?.libraryNavigationBar ??
-                        'Library',
-                    index: 1,
-                    selectedIndex: 1,
-                    primaryColor: primaryColor,
-                    tap: () {
-                      context.pushReplacementNamed(AppUrls.libraryHallScreen);
-                    },
-                  ),
-                if (isWeb)
-                  buildNavigationItem(
-                    context,
-                    icon: Icons.group,
-                    label: AppLocalizations.of(context)?.groupNavigationBar ??
-                        'Groups',
-                    index: 2,
-                    selectedIndex: 1,
-                    primaryColor: primaryColor,
-                    tap: () {
-                      context.pushReplacementNamed(AppUrls.groupsStudentScreen);
-                    },
-                  ),
-              ],
-            ),
-            SliverFillRemaining(
-              hasScrollBody: true,
-              child: SingleChildScrollView(
-                child: Container(
-                  margin: EdgeInsets.symmetric(
-                    horizontal: isWeb ? 32 : 8,
-                    vertical: 16,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const SizedBox(
-                        height: 16,
-                      ),
-                      _buildLibraryCard(
-                        title: localizations.onlineBookStoreTitle,
-                        quote: localizations.onlineBookStoreQuote,
-                        image:
-                            'https://picsum.photos/seed/online_library/1200/800',
-                        onTap: () {
-                          context.pushNamed(AppUrls.libraryStudentScreen);
-                        },
-                        first: true,
-                      ),
-                      const SizedBox(height: 16),
-                      _buildLibraryCard(
-                        title: localizations.personalLibraryTitle(
-                          user?.fullName ?? "My",
+                  if (isWeb)
+                    buildNavigationItem(
+                      context,
+                      icon: Icons.library_books,
+                      label:
+                          AppLocalizations.of(context)?.libraryNavigationBar ??
+                          'Library',
+                      index: 1,
+                      selectedIndex: 1,
+                      primaryColor: primaryColor,
+                      tap: () {
+                        context.pushReplacementNamed(AppUrls.libraryHallScreen);
+                      },
+                    ),
+                  if (isWeb)
+                    buildNavigationItem(
+                      context,
+                      icon: Icons.group,
+                      label:
+                          AppLocalizations.of(context)?.groupNavigationBar ??
+                          'Groups',
+                      index: 2,
+                      selectedIndex: 1,
+                      primaryColor: primaryColor,
+                      tap: () {
+                        context.pushReplacementNamed(
+                          AppUrls.groupsStudentScreen,
+                        );
+                      },
+                    ),
+                ],
+              ),
+              SliverFillRemaining(
+                hasScrollBody: true,
+                child: SingleChildScrollView(
+                  child: Container(
+                    margin: EdgeInsets.symmetric(
+                      horizontal: isWeb ? 32 : 8,
+                      vertical: 16,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        const SizedBox(height: 16),
+                        _buildLibraryCard(
+                          title: localizations.onlineBookStoreTitle,
+                          quote: localizations.onlineBookStoreQuote,
+                          image:
+                              'https://picsum.photos/seed/online_library/1200/800',
+                          onTap: () {
+                            context.pushNamed(AppUrls.libraryStudentScreen);
+                          },
+                          first: true,
                         ),
-                        quote: localizations.offlineBookStoreQuote,
-                        image:
-                            'https://picsum.photos/seed/personal_library/1200/800',
-                        onTap: () {
-                          context.pushNamed(AppUrls.offlineLibarayCommonScreen);
-                        },
-                        first: false,
-                      ),
-                    ],
+                        const SizedBox(height: 16),
+                        _buildLibraryCard(
+                          title: localizations.personalLibraryTitle(
+                            user?.fullName ?? "My",
+                          ),
+                          quote: localizations.offlineBookStoreQuote,
+                          image:
+                              'https://picsum.photos/seed/personal_library/1200/800',
+                          onTap: () {
+                            context.pushNamed(
+                              AppUrls.offlineLibarayCommonScreen,
+                            );
+                          },
+                          first: false,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
-      );
-    });
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Widget _buildLibraryCard({
@@ -149,9 +154,7 @@ class _UserLibraryScreenState extends State<UserLibraryScreen> {
     required bool first,
   }) {
     return Container(
-      constraints: const BoxConstraints(
-        maxWidth: 850,
-      ),
+      constraints: const BoxConstraints(maxWidth: 850),
       margin: const EdgeInsets.only(bottom: 16),
       child: InkWell(
         onTap: onTap,
@@ -183,10 +186,7 @@ class _UserLibraryScreenState extends State<UserLibraryScreen> {
                     topRight: Radius.circular(12),
                   ),
                 ),
-                child: CachedNetworkImage(
-                  imageUrl: image,
-                  fit: BoxFit.cover,
-                ),
+                child: CachedNetworkImage(imageUrl: image, fit: BoxFit.cover),
               ),
               // Content padding
               Padding(
@@ -194,10 +194,7 @@ class _UserLibraryScreenState extends State<UserLibraryScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: ShadTheme.of(context).textTheme.h3,
-                    ),
+                    Text(title, style: ShadTheme.of(context).textTheme.h3),
                     const SizedBox(height: 12),
                     Text(
                       '"$quote"',

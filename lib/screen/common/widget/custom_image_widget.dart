@@ -5,10 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../utils/logger.dart';
 
-enum ShapeType {
-  circle,
-  rectangle,
-}
+enum ShapeType { circle, rectangle }
 
 class CustomImageWidget extends StatelessWidget {
   final String? imageUrl;
@@ -60,7 +57,8 @@ class CustomImageWidget extends StatelessWidget {
     }
 
     final bool isNetwork = effectiveUrl.startsWith('http');
-    final bool isSvg = effectiveUrl.toLowerCase().endsWith('.svg') ||
+    final bool isSvg =
+        effectiveUrl.toLowerCase().endsWith('.svg') ||
         effectiveUrl.toLowerCase().contains('api.dicebear.com');
 
     if (isSvg) {
@@ -118,9 +116,6 @@ class CustomImageWidget extends StatelessWidget {
 
   Widget _buildErrorWidget({required String reason}) {
     log.w("Displaying fallback image. Reason: $reason");
-    return Image.asset(
-      defaultImageAsset,
-      fit: fit,
-    );
+    return Image.asset(defaultImageAsset, fit: fit);
   }
 }

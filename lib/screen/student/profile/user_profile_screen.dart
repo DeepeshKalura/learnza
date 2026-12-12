@@ -9,18 +9,12 @@ import '../../common/widget/custom_image_widget.dart';
 class UserProfileScreen extends StatelessWidget {
   final UsersModel user;
 
-  const UserProfileScreen({
-    super.key,
-    required this.user,
-  });
+  const UserProfileScreen({super.key, required this.user});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('User Profile'),
-        actions: const [],
-      ),
+      appBar: AppBar(title: const Text('User Profile'), actions: const []),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -38,10 +32,7 @@ class UserProfileScreen extends StatelessWidget {
                         height: 120,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.white,
-                            width: 4,
-                          ),
+                          border: Border.all(color: Colors.white, width: 4),
                           color: Colors.grey.shade200,
                         ),
                         child: CustomImageWidget(
@@ -82,8 +73,10 @@ class UserProfileScreen extends StatelessWidget {
 
                   // Role badge
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: _getRoleColor(user.role),
                       borderRadius: BorderRadius.circular(16),
@@ -118,11 +111,7 @@ class UserProfileScreen extends StatelessWidget {
               context: context,
               title: 'Contact Information',
               items: [
-                _InfoItem(
-                  icon: Icons.email,
-                  title: 'Email',
-                  value: user.email,
-                ),
+                _InfoItem(icon: Icons.email, title: 'Email', value: user.email),
                 if (user.phoneNumber != null)
                   _InfoItem(
                     icon: Icons.phone,
@@ -260,7 +249,6 @@ class UserProfileScreen extends StatelessWidget {
             //     ],
             //   ),
             // ),
-
             const SizedBox(height: 24),
           ],
         ),
@@ -280,10 +268,7 @@ class UserProfileScreen extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           Container(
@@ -303,10 +288,8 @@ class UserProfileScreen extends StatelessWidget {
               physics: const NeverScrollableScrollPhysics(),
               shrinkWrap: true,
               itemCount: items.length,
-              separatorBuilder: (context, index) => const Divider(
-                height: 1,
-                indent: 56,
-              ),
+              separatorBuilder: (context, index) =>
+                  const Divider(height: 1, indent: 56),
               itemBuilder: (context, index) {
                 final item = items[index];
                 return ListTile(
@@ -316,10 +299,7 @@ class UserProfileScreen extends StatelessWidget {
                   ),
                   title: Text(
                     item.title,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey.shade700,
-                    ),
+                    style: TextStyle(fontSize: 14, color: Colors.grey.shade700),
                   ),
                   subtitle: Text(
                     item.value,
@@ -371,9 +351,5 @@ class _InfoItem {
   final String title;
   final String value;
 
-  _InfoItem({
-    required this.icon,
-    required this.title,
-    required this.value,
-  });
+  _InfoItem({required this.icon, required this.title, required this.value});
 }

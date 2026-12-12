@@ -87,18 +87,14 @@ class _ForgotPasswordAuthScreenState extends State<ForgotPasswordAuthScreen> {
             children: [
               const SizedBox(height: 30),
               Container(
-                margin: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                ),
+                margin: const EdgeInsets.symmetric(horizontal: 20),
                 child: ShadCard(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Align(
                         alignment: Alignment.center,
-                        child: SvgPicture.asset(
-                          Assets.icons.icSleepy.path,
-                        ),
+                        child: SvgPicture.asset(Assets.icons.icSleepy.path),
                       ),
                       Align(
                         alignment: Alignment.topLeft,
@@ -112,8 +108,9 @@ class _ForgotPasswordAuthScreenState extends State<ForgotPasswordAuthScreen> {
                       Align(
                         alignment: Alignment.topLeft,
                         child: Text(
-                          AppLocalizations.of(context)
-                                  ?.encouringMessageForForgotPassword ??
+                          AppLocalizations.of(
+                                context,
+                              )?.encouringMessageForForgotPassword ??
                               'Just enter email and you will receive a mail to reset your password',
                           style: ShadTheme.of(context).textTheme.p,
                         ),
@@ -127,20 +124,22 @@ class _ForgotPasswordAuthScreenState extends State<ForgotPasswordAuthScreen> {
                         decoration: InputDecoration(
                           hintText:
                               AppLocalizations.of(context)?.emailPlaceholder ??
-                                  'Enter your email',
+                              'Enter your email',
                           label: Text(
                             AppLocalizations.of(context)?.emailLabel ?? 'Email',
-                            style: ShadTheme.of(context).textTheme.p.copyWith(
-                                  fontSize: 18,
-                                ),
+                            style: ShadTheme.of(
+                              context,
+                            ).textTheme.p.copyWith(fontSize: 18),
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide:
-                                const BorderSide(color: primaryColor, width: 2),
+                            borderSide: const BorderSide(
+                              color: primaryColor,
+                              width: 2,
+                            ),
                           ),
                           prefixIcon: const Icon(
                             Icons.email,
@@ -157,12 +156,14 @@ class _ForgotPasswordAuthScreenState extends State<ForgotPasswordAuthScreen> {
                           return SizedBox(
                             width: double.infinity,
                             child: ElevatedButton(
-                              onPressed:
-                                  isLoading ? null : _handlePasswordReset,
+                              onPressed: isLoading
+                                  ? null
+                                  : _handlePasswordReset,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: primaryColor,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 16),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
@@ -175,19 +176,19 @@ class _ForgotPasswordAuthScreenState extends State<ForgotPasswordAuthScreen> {
                                         strokeWidth: 2,
                                         valueColor:
                                             AlwaysStoppedAnimation<Color>(
-                                                Colors.white),
+                                              Colors.white,
+                                            ),
                                       ),
                                     )
                                   : Text(
-                                      AppLocalizations.of(context)
-                                              ?.forgotPassword ??
+                                      AppLocalizations.of(
+                                            context,
+                                          )?.forgotPassword ??
                                           'Forgot Password',
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleLarge
-                                          ?.copyWith(
-                                            color: Colors.white,
-                                          ),
+                                          ?.copyWith(color: Colors.white),
                                     ),
                             ),
                           );

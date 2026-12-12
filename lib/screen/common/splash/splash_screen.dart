@@ -42,8 +42,9 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     // Adaptive width for different platforms
     final isWeb = MediaQuery.of(context).size.width > 600;
-    final logoWidth =
-        isWeb ? Assets.images.igShadanda.size?.width ?? 400 : double.infinity;
+    final logoWidth = isWeb
+        ? Assets.images.igShadanda.size?.width ?? 400
+        : double.infinity;
 
     return Scaffold(
       body: Stack(
@@ -55,18 +56,13 @@ class _SplashScreenState extends State<SplashScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset(
-                    Assets.images.igShadanda.path,
-                    width: logoWidth,
-                  ),
-                  SizedBox(
-                    height: isWeb ? 24 : 12.h,
-                  ),
+                  Image.asset(Assets.images.igShadanda.path, width: logoWidth),
+                  SizedBox(height: isWeb ? 24 : 12.h),
                   Text(
                     AppLocalizations.of(context)?.appName ?? "Lernza",
-                    style: ShadTheme.of(context).textTheme.h1.copyWith(
-                          fontSize: isWeb ? 48 : 32.sp,
-                        ),
+                    style: ShadTheme.of(
+                      context,
+                    ).textTheme.h1.copyWith(fontSize: isWeb ? 48 : 32.sp),
                   ),
                 ],
               ),
@@ -81,9 +77,9 @@ class _SplashScreenState extends State<SplashScreen>
                 Text(
                   AppLocalizations.of(context)?.madeBy ??
                       "Made by ❤️ Deepesh Kalura ❤️",
-                  style: ShadTheme.of(context).textTheme.h1.copyWith(
-                        fontSize: isWeb ? 16 : 12.sp,
-                      ),
+                  style: ShadTheme.of(
+                    context,
+                  ).textTheme.h1.copyWith(fontSize: isWeb ? 16 : 12.sp),
                 ),
                 SizedBox(height: 4.h),
               ],

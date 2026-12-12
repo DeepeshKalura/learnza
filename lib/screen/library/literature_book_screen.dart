@@ -27,9 +27,7 @@ class _LiteratureBookScreenState extends State<LiteratureBookScreen> {
       body: Consumer<LiteratureBookLibraryStateProvider>(
         builder: (context, provider, child) {
           if (provider.isLoadingBooks) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           } else if (provider.books.isEmpty) {
             return const NoBooksFoundErrorWidget();
           } else {
