@@ -163,8 +163,13 @@ class MyApp extends StatelessWidget {
       builder: (_, child) {
         return MultiProvider(
           providers: [
-            ChangeNotifierProvider(
-              create: (_) => UserPreferenceProvider(),
+            // Single shared instance with the GetIt singleton (registered
+            // in provider_locator.dart): previously a second fresh
+            // instance here meant in-memory prefs could diverge between
+            // widget-tree consumers and injector consumers. .value (not
+            // create:) so the provider never disposes the singleton.
+            ChangeNotifierProvider<UserPreferenceProvider>.value(
+              value: di.injector.get<UserPreferenceProvider>(),
             ),
             ChangeNotifierProvider(
               create: (_) => AuthProvider(
