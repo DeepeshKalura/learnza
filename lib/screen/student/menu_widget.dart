@@ -82,7 +82,7 @@ class CustomNavigationRail extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         decoration: BoxDecoration(
           color:
-              isSelected ? primaryColor.withOpacity(0.1) : Colors.transparent,
+              isSelected ? primaryColor.withValues(alpha: 0.1) : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(

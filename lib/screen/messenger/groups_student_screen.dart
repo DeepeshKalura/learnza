@@ -264,8 +264,8 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
                   end: Alignment.bottomRight,
                   colors: [
                     ShadTheme.of(context).colorScheme.muted,
-                    ShadTheme.of(context).colorScheme.muted.withOpacity(
-                          0.5,
+                    ShadTheme.of(context).colorScheme.muted.withValues(
+                          alpha: 0.5,
                         ), // More contrast
                   ],
                   stops: const [0.2, 1.0], // Gradient distribution
@@ -282,13 +282,13 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
                           horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: group.privacy == GroupPrivacy.private
-                            ? Colors.black.withOpacity(0.1)
-                            : Colors.green.withOpacity(0.1),
+                            ? Colors.black.withValues(alpha: 0.1)
+                            : Colors.green.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: group.privacy == GroupPrivacy.private
-                              ? Colors.black.withOpacity(0.2)
-                              : Colors.green.withOpacity(0.2),
+                              ? Colors.black.withValues(alpha: 0.2)
+                              : Colors.green.withValues(alpha: 0.2),
                           width: 1,
                         ),
                       ),
@@ -343,7 +343,7 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
                             backgroundColor: ShadTheme.of(context)
                                 .colorScheme
                                 .primary
-                                .withOpacity(0.1),
+                                .withValues(alpha: 0.1),
                             backgroundImage: group.imageUrl != null
                                 ? NetworkImage(group.imageUrl!)
                                 : null,
