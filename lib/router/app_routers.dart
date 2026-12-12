@@ -178,10 +178,25 @@ class AppRouters {
             path: '/read-book',
             name: AppUrls.readBookReadScreen,
             builder: (context, state) {
-              var args = state.extra! as Map<String, dynamic>;
-              return ReadBookReadScreen(
-                book: args['book'] as BooksModel,
-              );
+              // state.extra is null on web refresh / deep-link / state
+              // restoration (only in-memory navigation carries it):
+              // previously state.extra! + cast threw in the builder.
+              final extra = state.extra;
+              final book = extra is Map ? extra['book'] : null;
+              if (book is! BooksModel) {
+                return const Scaffold(
+                  body: Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        'This book is no longer available. Open it from the Library.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                );
+              }
+              return ReadBookReadScreen(book: book);
             },
           ),
           GoRoute(
