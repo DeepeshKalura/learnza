@@ -97,8 +97,9 @@ suite to "see what happens" (see Verification); never fix hand-wavy requests
   change to a Firestore shape, route, or config needs a legacy path (dual-read/dual-write
   or a retained field) until old clients drain — flag it in the PR instead of breaking silently.
 - **Migrations and seeds are separate concerns.** Firestore schema/rules changes go through
-  reviewed files (`firestore.rules`, `firestore.indexes.json`, migration code in
-  `lib/service/migration_service.dart`); never seed/mutate prod data from a code change.
+  reviewed files (`firestore.rules`, `firestore.indexes.json`); never seed/mutate prod data
+  from a code change. (The former in-app `MigrationService` was dead code, deleted in
+  batch 7 - any future backfill is a chunked, reviewed admin script, not shipped app code.)
 
 ---
 
