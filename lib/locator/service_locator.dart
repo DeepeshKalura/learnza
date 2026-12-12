@@ -21,7 +21,7 @@ void setup(GetIt getIt) {
   );
 
   getIt.registerLazySingleton<AnnasArchieveService>(
-    () => AnnasArchieveService(),
+    () => AnnasArchieveService(environment: environmentFromDefine(_appEnv)),
   );
 
   getIt.registerLazySingleton<InternetConnectivityService>(
@@ -29,7 +29,7 @@ void setup(GetIt getIt) {
   );
 
   getIt.registerLazySingleton<CloudFunctionsService>(
-    () => CloudFunctionsService(),
+    () => CloudFunctionsService(environment: environmentFromDefine(_appEnv)),
   );
 
   getIt.registerLazySingleton<FileService>(

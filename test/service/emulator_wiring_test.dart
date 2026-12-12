@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learnza/model/app_enums.dart';
+import 'package:learnza/service/cloud_functions_service.dart';
 import 'package:learnza/service/firebase_service.dart';
 
 void main() {
@@ -50,6 +51,41 @@ void main() {
       expect(
         emulatorHostForDefine(platform: TargetPlatform.macOS, debug: true),
         'localhost',
+      );
+    });
+  });
+
+  group('createNewUserUrlFor', () {
+    test('production always uses the prod URL', () {
+      expect(
+        createNewUserUrlFor(
+          environment: Environment.production,
+          host: '10.0.2.2',
+          debug: true,
+        ),
+        CloudFunctionsService.createNewUser,
+      );
+    });
+
+    test('development debug uses the emulator URL on the given host', () {
+      expect(
+        createNewUserUrlFor(
+          environment: Environment.development,
+          host: '10.0.2.2',
+          debug: true,
+        ),
+        'http://10.0.2.2:5001/learnza/us-central1/create_new_user_by_admin',
+      );
+    });
+
+    test('development non-debug stays production (fail-closed)', () {
+      expect(
+        createNewUserUrlFor(
+          environment: Environment.development,
+          host: '10.0.2.2',
+          debug: false,
+        ),
+        CloudFunctionsService.createNewUser,
       );
     });
   });

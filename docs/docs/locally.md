@@ -42,6 +42,7 @@ Ports are configured in `firebase.json` (`emulators` section):
 | Realtime Database | 9000 |
 | Hosting | 5000 |
 | Storage | 9199 |
+| Functions | 5001 |
 | Emulator UI | 4000 |
 
 ```bash
@@ -72,10 +73,14 @@ physical devices need the explicit `EMULATOR_HOST` override above
 (Flutter has no reliable emulator-vs-physical probe).
 
 **Remaining caveats:**
-- Cloud Functions are not wired to an emulator (`connectToEmulator()`
-  in `cloud_functions_service.dart` is never called and `firebase.json`
-  has no functions-emulator port); the Python functions need separate
-  setup. The book-search callable therefore stays remote-only locally.
+- Cloud Functions **are** wired under the same dev gates (callables via
+  `useFunctionsEmulator`, the raw-HTTP create-user endpoint via URL
+  override), but running the Python functions locally needs separate
+  setup: `cd functions && uv sync` (requires Python ≥3.13), credentials
+  via local `serviceAccountKey.json` or ADC (`gcloud auth
+  application-default login`), and the `RESENDAPI` secret
+  (`.secret.local`). Physical devices need the `EMULATOR_HOST` override
+  above for functions too.
 - Never use `firebase deploy` as a debugging step for rules behaviour —
   prove it in the emulator UI/rules playground first.
 

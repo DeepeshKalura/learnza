@@ -1,10 +1,33 @@
 import 'dart:developer' as developer;
 
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:flutter/foundation.dart';
+
+import '../model/app_enums.dart';
 import '../model/books/books_model.dart';
+import 'firebase_service.dart';
 
 class AnnasArchieveService {
   final FirebaseFunctions _functions = FirebaseFunctions.instance;
+  final Environment environment;
+
+  AnnasArchieveService({this.environment = Environment.production}) {
+    // Same fail-closed gate as FirebaseService/CloudFunctionsService:
+    // development define + debug only; production default is untouched.
+    // (Both services call useFunctionsEmulator on the same singleton
+    // with identical values - idempotent.)
+    if (environment == Environment.development && kDebugMode) {
+      _functions.useFunctionsEmulator(
+        emulatorHostForDefine(
+          override: const String.fromEnvironment(
+            'EMULATOR_HOST',
+            defaultValue: '',
+          ),
+        ),
+        5001,
+      );
+    }
+  }
 
   Future<List<BooksModel>> searchBooks({
     required String searchQuery,
@@ -14,8 +37,9 @@ class AnnasArchieveService {
     bool enableFilters = true,
   }) async {
     try {
-      final HttpsCallable callable =
-          _functions.httpsCallable('search_anna_archive');
+      final HttpsCallable callable = _functions.httpsCallable(
+        'search_anna_archive',
+      );
       final response = await callable.call({
         'query': searchQuery,
         'content': content,
@@ -51,8 +75,9 @@ class AnnasArchieveService {
       return {"url": null, "description": " "};
     }
     try {
-      final HttpsCallable callable =
-          _functions.httpsCallable('get_anna_archive_download_url');
+      final HttpsCallable callable = _functions.httpsCallable(
+        'get_anna_archive_download_url',
+      );
       final response = await callable.call({'url': url});
 
       return {
