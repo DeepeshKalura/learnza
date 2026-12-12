@@ -11,6 +11,7 @@ from typing import Any, Optional, List, Dict
 from pydantic import BaseModel, EmailStr, Field
 from enum import Enum
 import random
+import secrets
 import string
 from jinja2 import Environment, FileSystemLoader
 import requests
@@ -184,10 +185,11 @@ class Users(BaseModel):
 
 def create_random_password(length: int = 12) -> str:
     characters = string.ascii_letters + string.digits
-    password = ''.join(random.choice(characters) for i in range(length - 1))
+    # CSPRNG for credentials; random stays only for the avatar seed below
+    password = ''.join(secrets.choice(characters) for i in range(length - 1))
     password += '@'
     password_list = list(password)
-    random.shuffle(password_list)
+    secrets.SystemRandom().shuffle(password_list)
     return ''.join(password_list)
 
 def create_random_avatar():
