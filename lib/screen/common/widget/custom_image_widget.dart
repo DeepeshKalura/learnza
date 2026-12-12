@@ -36,6 +36,10 @@ class CustomImageWidget extends StatelessWidget {
         ? BorderRadius.circular(width / 2)
         : borderRadius ?? BorderRadius.circular(8);
 
+    // Decode network images at widget size x DPR instead of full
+    // resolution (40dp avatar at 3x = 120px, not the original).
+    final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
+
     return Container(
       width: width,
       height: height,
@@ -44,11 +48,11 @@ class CustomImageWidget extends StatelessWidget {
         color: Colors.grey.shade200,
         borderRadius: effectiveBorderRadius,
       ),
-      child: _buildImage(),
+      child: _buildImage(dpr),
     );
   }
 
-  Widget _buildImage() {
+  Widget _buildImage(double dpr) {
     final effectiveUrl = imageUrl;
 
     if (effectiveUrl == null || effectiveUrl.isEmpty) {
@@ -79,6 +83,8 @@ class CustomImageWidget extends StatelessWidget {
       if (isNetwork) {
         return CachedNetworkImage(
           imageUrl: effectiveUrl,
+          memCacheWidth: width.isFinite ? (width * dpr).round() : null,
+          memCacheHeight: height.isFinite ? (height * dpr).round() : null,
           fit: fit,
           placeholder: (context, url) => _buildLoadingWidget(),
           errorWidget: (context, url, error) {
