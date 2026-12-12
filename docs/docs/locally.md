@@ -31,6 +31,47 @@ flutterfire configure
 flutter run
 ```
 
+## Firebase emulator suite (local prototype testing, #87 slice)
+
+Ports are configured in `firebase.json` (`emulators` section):
+
+| Service | Port |
+|---|---|
+| Auth | 9099 |
+| Firestore | 8080 |
+| Realtime Database | 9000 |
+| Hosting | 5000 |
+| Storage | 9199 |
+| Emulator UI | 4000 |
+
+```bash
+cp .env.example .env   # then fill in your local values (never commit .env)
+firebase emulators:start   # requires firebase-tools (global CLI)
+```
+
+Rules/indexes are versioned in-repo (`firestore.rules`,
+`firestore.indexes.json`, `storage.rules`) and load into the local
+suite, which makes it the right place to prototype rules changes
+before any deploy. Emulators start empty (no seed data).
+
+**Load-bearing caveats — `emulators:start` alone does NOT point the
+app at the local suite:**
+
+- `FirebaseService._connectToEmulator()` (`lib/service/firebase_service.dart`)
+  only runs when `environment == Environment.development`, but the
+  registration hard-codes `Environment.production`
+  (`lib/locator/service_locator.dart`). Wiring a dev switch is a
+  follow-up change; until then the app always talks to the real
+  Firebase project, emulators or not.
+- That hook hard-codes host `localhost`, which is wrong for the
+  Android emulator (`10.0.2.2`) and for physical devices (LAN IP).
+- Cloud Functions are not wired to an emulator (`connectToEmulator()`
+  in `cloud_functions_service.dart` is never called and `firebase.json`
+  has no functions-emulator port); the Python functions need separate
+  setup. The book-search callable therefore stays remote-only locally.
+- Never use `firebase deploy` as a debugging step for rules behaviour —
+  prove it in the emulator UI/rules playground first.
+
 ## Using Provider for State Management
 
 ### 1. Add Dependencies
