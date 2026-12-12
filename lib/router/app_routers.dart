@@ -37,6 +37,7 @@ import '../screen/student/profile/profile_student_screen.dart';
 import '../screen/student/profile/user_profile_screen.dart';
 import '../service/firebase_service.dart';
 import '../service/internet_connectivity_service.dart';
+import '../utils/logger.dart';
 import 'animation.dart';
 import 'app_urls.dart';
 
@@ -292,7 +293,7 @@ class AppRouters {
 String? studentRoutesRedirect(BuildContext context, GoRouterState state) {
   final authProvider = context.read<AuthProvider>();
 
-  if (authProvider.user!.role == UserRole.student) {
+  if (authProvider.user?.role == UserRole.student) {
     return null;
   } else {
     return '/unauthorized';
@@ -315,7 +316,25 @@ Future<String?> roleBasedRedirect(
     return '/auth';
   }
 
-  await authProvider.getUser(firebaseUser.uid);
+  try {
+    await authProvider.getUser(firebaseUser.uid);
+  } catch (_) {
+    // Cold-start profile load failed (missing doc / Firestore error):
+    // getUser rethrows, so the null-user branch below was unreachable
+    // and the throw escaped the redirect - and the persisted session
+    // retried the same failing load on every launch. Same rollback
+    // policy login() shipped in batch 1: clear the session, then let
+    // the /auth builder render (return null, no redirect loop).
+    log.w('Profile load failed on /auth redirect; clearing session');
+    try {
+      await authProvider.logout();
+    } catch (_) {
+      try {
+        await di.injector.get<FirebaseService>().auth.signOut();
+      } catch (_) {}
+    }
+    return null;
+  }
   var user = authProvider.user;
 
   if (user == null) {
