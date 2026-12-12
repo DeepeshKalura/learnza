@@ -320,7 +320,13 @@ class MessageProvider {
       replyTo: replyTo,
     );
 
-    //TODO: transaction here to update the group's `lastMessage` timestamp
+    // NOTE (deferred, batch 22): GroupsModel has no lastMessage field
+    // and nothing reads one - chat-list recency is driven by
+    // users/{uid}/messenger.lastseen, which only the private path
+    // writes. Writing the groups doc here would also fail for
+    // non-staff senders (firestore.rules: groups write = staff only)
+    // and roll back the message. Correct fix is server-side fan-out
+    // on message create (owner-gated deploy follow-up).
     await firebaseService.database
         .collection('messages')
         .doc(message.id)
