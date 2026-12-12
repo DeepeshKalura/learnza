@@ -56,9 +56,13 @@ class _MessengerScreenState extends State<MessengerScreen> {
                           asyncSnapshot.data == true) {
                         return ShadIconButton(
                           icon: const Icon(Icons.add, size: 20),
-                          onPressed: () {
-                            // TODO: Implement create group dialog
-                          },
+                          // The create-group dialog lives on the groups
+                          // screen (its form/avatar state is owned there);
+                          // pushNamed keeps Messenger state on the stack
+                          // so back returns to this tab.
+                          onPressed: () => context.pushNamed(
+                            AppUrls.groupsStudentScreen,
+                          ),
                         );
                       }
                       return const SizedBox.shrink();

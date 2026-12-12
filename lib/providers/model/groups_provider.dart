@@ -1,15 +1,15 @@
 // import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:developer';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 import '../../model/groups/groups_model.dart';
 import '../../service/firebase_service.dart';
-
-// TODO: add sentry on this provider
 
 class GroupsProvider {
   final FirebaseService firebaseService;
@@ -85,6 +85,10 @@ class GroupsProvider {
           .set(groupJson);
     } catch (e, s) {
       developer.log('Error creating groups', error: e, stackTrace: s);
+      // Capture at origin only: the caller chain ends in a UI toast,
+      // so the zone guard never sees this. Do not also capture in
+      // GroupsStateProvider (would double-report).
+      unawaited(Sentry.captureException(e, stackTrace: s));
       rethrow;
     }
   }
@@ -134,8 +138,9 @@ class GroupsProvider {
 
       await storageRef.putFile(File(imageFile.path));
       return await storageRef.getDownloadURL();
-    } catch (e) {
-      developer.log('Error uploading group image', error: e);
+    } catch (e, s) {
+      developer.log('Error uploading group image', error: e, stackTrace: s);
+      unawaited(Sentry.captureException(e, stackTrace: s));
       rethrow;
     }
   }
