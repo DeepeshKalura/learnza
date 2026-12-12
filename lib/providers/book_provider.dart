@@ -131,7 +131,10 @@ class BookProvider extends ChangeNotifier {
     }
   }
 
-  Future<List<BooksModel>> searchBooks(String searchQuery) async {
+  // No live callers (live book search uses the Cloud Callable); limit
+  // param (default 40, matching library caps) bounds the read.
+  Future<List<BooksModel>> searchBooks(String searchQuery,
+      {int limit = 40}) async {
     final List<BooksModel> searchResults = [];
 
     try {
@@ -144,8 +147,10 @@ class BookProvider extends ChangeNotifier {
           .collection('books')
           .orderBy(
               'bookTitleLower') // Ensure a lowercase version of the title exists in the database
-          .startAt([queryLower]).endAt(
+          .startAt([queryLower])
+          .endAt(
               ['$queryLower\uf8ff']) // Matches anything starting with the query
+          .limit(limit)
           .get();
 
       // Map the query results to the BooksModel list

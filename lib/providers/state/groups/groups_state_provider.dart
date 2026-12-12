@@ -57,11 +57,16 @@ class GroupsStateProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> getTheGroup() async {
+  Future<void> getTheGroup({bool throwOnError = true}) async {
     try {
       groups = await di.injector.get<GroupsProvider>().getGroups();
     } catch (e, s) {
       developer.log(e.toString(), error: e, stackTrace: s);
+      // Default: surface initial-load failures to the screen (its
+      // error widget + retry were unreachable while this swallowed).
+      // Post-create refresh opts out below - a refresh failure there
+      // must not false-fail a group that was actually created.
+      if (throwOnError) rethrow;
     } finally {
       isLoading = false;
       notifyListeners();
@@ -73,7 +78,8 @@ class GroupsStateProvider extends ChangeNotifier {
     notifyListeners();
     try {
       await di.injector.get<GroupsProvider>().createGroups(groupsModel: group);
-      await getTheGroup();
+      // Best-effort refresh only: creation already succeeded.
+      await getTheGroup(throwOnError: false);
     } catch (e, s) {
       developer.log(e.toString(), error: e, stackTrace: s);
       // Rethrow: the screen must not show success / pop the dialog

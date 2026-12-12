@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../model/app_enums.dart';
 import '../../model/metrics/post_metrics.dart';
 import '../../model/posts/posts_model.dart';
 import '../../model/users/users_model.dart';
@@ -50,6 +51,13 @@ class PostProvider {
           postsWithUsers[post] = user;
         } else {
           developer.log('Warning: User not found for post ${post.id}');
+          postsWithUsers[post] = UsersModel(
+            role: UserRole.student,
+            uid: post.authorId,
+            email: '',
+            fullName: 'Unknown user',
+            createdAt: post.createdAt,
+          );
         }
       }
 
