@@ -184,16 +184,6 @@ class AppRouters {
               );
             },
           ),
-          // GoRoute(
-          //   path: '/groups-message',
-          //   name: AppUrls.groupMessageStudentScreen,
-          //   builder: (context, state) {
-          //     var args = state.extra! as Map<String, GroupsModel>;
-          //     return GroupsMessageScreen(
-          //       groups: args['group'] as GroupsModel,
-          //     );
-          //   },
-          // ),
           GoRoute(
             path: "/groups-detail",
             name: AppUrls.groupDetailStudentScreen,
