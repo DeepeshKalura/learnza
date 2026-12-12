@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../model/posts/posts_model.dart';
 import '../../../model/users/users_model.dart';
+import '../../../utils/post_content_text.dart';
 
 class DetailBlogStudentScreen extends StatefulWidget {
   const DetailBlogStudentScreen({super.key, required this.post, this.author});
@@ -173,16 +174,14 @@ class _DetailBlogStudentScreenState extends State<DetailBlogStudentScreen> {
     );
   }
 
-  /// Plain-text body for sharing. Current posts are plain text (the
-  /// Quill parser above falls back to an empty doc for them); legacy
-  /// Delta posts parse into real text via the controller. Raw
-  /// content is never shared when it looks like Delta JSON.
+  /// Plain-text body for sharing: already-parsed controller text
+  /// first (legacy Delta), else the shared extractor (plain posts
+  /// now also render in the controller via the catch fallback, so
+  /// this is belt-and-braces for empty-doc edge cases).
   String _shareableContent() {
     final parsed = _controller.document.toPlainText().trim();
     if (parsed.isNotEmpty) return parsed;
-    final raw = widget.post.content.trim();
-    if (raw.startsWith('[') || raw.startsWith('{')) return '';
-    return raw;
+    return plainTextFromPostContent(widget.post.content);
   }
 
   void _sharePost() {
