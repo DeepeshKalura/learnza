@@ -94,6 +94,10 @@ Future<void> main() async {
           // sampled transactions. PII stays off explicitly (SDK default)
           // so user/IP/device data is not shipped to a third party.
           options.tracesSampleRate = kReleaseMode ? 0.1 : 1.0;
+          // sentry_flutter still marks profilesSampleRate experimental;
+          // suppression is scoped to this line (SDK v10 removing the
+          // member will fail loudly at compile, which is desired).
+          // ignore: experimental_member_use
           options.profilesSampleRate = kReleaseMode ? 0.1 : 1.0;
           options.sendDefaultPii = false;
         },
