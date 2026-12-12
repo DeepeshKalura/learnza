@@ -16,11 +16,23 @@ class PostsListWidget extends StatefulWidget {
 }
 
 class _PostsListWidgetState extends State<PostsListWidget> {
+  // Created once in initState: creating it in build made every rebuild
+  // resubscribe to Firestore (StreamBuilder identity check), re-running
+  // the snapshots().asyncMap(...) query per rebuild.
+  late final Stream<Map<PostsModel, UsersModel>> _postsStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _postsStream =
+        context.read<PostProvider>().getPostsAndUsersWithPagination(20);
+  }
+
   @override
   Widget build(BuildContext context) {
     // We listen to the stream from PostProvider directly.
     return StreamBuilder<Map<PostsModel, UsersModel>>(
-      stream: context.read<PostProvider>().getPostsAndUsersWithPagination(20),
+      stream: _postsStream,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
