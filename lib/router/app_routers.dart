@@ -10,6 +10,7 @@ import '../interface/messenger_interface.dart';
 import '../model/books/books_model.dart';
 import '../model/groups/groups_model.dart';
 import '../model/posts/posts_model.dart';
+import '../model/users/users_model.dart';
 import '../providers/auth_provider.dart';
 import '../screen/about/about_shadananda_screen.dart';
 import '../screen/about/student_union_about_screen.dart';
@@ -126,10 +127,24 @@ class AppRouters {
           path: '/profile',
           name: AppUrls.userProfileScreen,
           builder: (context, state) {
-            var queryParams = state.extra as Map<String, dynamic>;
-            return UserProfileScreen(
-              user: queryParams['user'],
-            );
+            // extra is null on refresh/deep-link: degrade, don't throw
+            // in the builder (batch-6 read-book pattern).
+            final extra = state.extra;
+            final user = extra is Map ? extra['user'] : null;
+            if (user is! UsersModel) {
+              return const Scaffold(
+                body: Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text(
+                      'This profile is no longer available. Open it from the chat or users list.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              );
+            }
+            return UserProfileScreen(user: user);
           }),
 
       GoRoute(
@@ -225,10 +240,22 @@ class AppRouters {
             path: '/detail-blog',
             name: AppUrls.detailBlogStudentScreen,
             builder: (context, state) {
-              var args = state.extra! as Map<String, PostsModel>;
-              return DetailBlogStudentScreen(
-                post: args['post']!,
-              );
+              final extra = state.extra;
+              final post = extra is Map ? extra['post'] : null;
+              if (post is! PostsModel) {
+                return const Scaffold(
+                  body: Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        'This post is no longer available. Open it from the feed.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                );
+              }
+              return DetailBlogStudentScreen(post: post);
             },
           ),
           GoRoute(
