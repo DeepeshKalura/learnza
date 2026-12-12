@@ -35,4 +35,14 @@ sealed class GroupMember with _$GroupMember {
       _$GroupMemberFromJson(json);
 }
 
+/// Lowercased, trimmed group name used for prefix search queries
+/// (`orderBy('nameLower').startAt(...).endAt(...)`). Dual-written
+/// alongside `name` by every group writer; kept as a hand-written
+/// extension (not a freezed field) so no codegen is needed and old
+/// documents without the key still parse (generated fromJson ignores
+/// unknown keys, and this getter derives from `name` alone).
+extension GroupsModelNameLower on GroupsModel {
+  String get nameLower => name.trim().toLowerCase();
+}
+
 // 703b4ed3-04da-4fb8-9304-6ed4381307db

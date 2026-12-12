@@ -76,9 +76,10 @@ class GroupsProvider extends ChangeNotifier {
       await firebaseService.database
           .collection("groups")
           .doc(groupsModel.id)
-          .set(
-            groupsModel.toJson(),
-          );
+          .set({
+        ...groupsModel.toJson(),
+        'nameLower': groupsModel.nameLower,
+      });
     } catch (e, s) {
       developer.log('Error creating groups', error: e, stackTrace: s);
       rethrow;
@@ -93,9 +94,10 @@ class GroupsProvider extends ChangeNotifier {
       await firebaseService.database
           .collection("groups")
           .doc(groupsModel.id)
-          .update(
-            groupsModel.toJson(),
-          );
+          .update({
+        ...groupsModel.toJson(),
+        'nameLower': groupsModel.nameLower,
+      });
     } catch (e, s) {
       developer.log('Error updating groups', error: e, stackTrace: s);
     }
