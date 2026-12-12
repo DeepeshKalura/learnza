@@ -49,6 +49,11 @@ class UserModel(BaseModel):
     # Future purpose
     departmentId: Optional[str] = None
 
+    # Search: all-substring keywords from fullName. People search
+    # queries arrayContains on this; without it admin-created users
+    # are unfindable. Generated server-side (utils.generate_search_keywords).
+    searchableKeywords: List[str] = Field(default_factory=list)
+
     # Status tracking
     banReason: Optional[str] = None
     bannedById: Optional[str] = None

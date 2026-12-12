@@ -15,7 +15,7 @@ from firebase_admin import initialize_app, credentials, firestore, auth, storage
 
 from email_service import EmailService
 from model import UserModel as _UserModel, UserRole as _UserRole
-from utils import create_random_avatar
+from utils import create_random_avatar, generate_search_keywords
 
 cred = credentials.Certificate("serviceAccountKey.json")
 
@@ -146,6 +146,9 @@ def create_new_user_by_admin(request: https_fn.Request) -> https_fn.Response:
         user_data["departmentId"] = request_data.get("departmentId")
         user_data["banReason"] = request_data.get("banReason")
         user_data["profileImageURL"] = profile_image_url
+        # People search requires this; without it admin-created users
+        # are unfindable (Dart search: arrayContains on searchableKeywords).
+        user_data["searchableKeywords"] = generate_search_keywords(full_name)
 
         # Add any additional fields from request
         for key, value in request_data.items():
