@@ -56,6 +56,9 @@
       "port": 9199,
       "rules": "storage.rules"
     },
+    "functions": {
+      "port": 5001
+    },
     "ui": {
       "enabled": true,
       "port": 4000

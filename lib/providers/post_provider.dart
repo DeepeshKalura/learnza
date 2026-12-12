@@ -17,7 +17,6 @@ class PostProvider extends ChangeNotifier {
   final FirebaseService firebaseService;
 
   var isLoading = false;
-  XFile? thumbnail;
   PostProvider({required this.firebaseService});
 
   Future<void> createPost({
@@ -113,31 +112,6 @@ class PostProvider extends ChangeNotifier {
       isLoading = false;
       notifyListeners();
     }
-  }
-
-  Future<void> pickImage() async {
-    try {
-      final ImagePicker picker = ImagePicker();
-      final XFile? image = await picker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1200,
-        maxHeight: 1200,
-        imageQuality: 85,
-      );
-
-      thumbnail = image;
-    } catch (e, s) {
-      developer.log('Error picking image: $e');
-      developer.log('Stacktrace: $s');
-      rethrow;
-    } finally {
-      notifyListeners();
-    }
-  }
-
-  Future<void> removeImage() async {
-    thumbnail = null;
-    notifyListeners();
   }
 
   /// [isCurrentlyLiked] comes from the caller's already-rendered post

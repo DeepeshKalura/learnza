@@ -64,7 +64,7 @@ class ProfileStudentStateProvider extends ChangeNotifier {
 
   Future<void> pickProfileImage() async {
     final picker = ImagePicker();
-    // Compression parity with post thumbnails (post_provider.pickImage).
+    // Compression parity with post thumbnails.
     final pickedFile = await picker.pickImage(
       source: ImageSource.gallery,
       maxWidth: 1200,

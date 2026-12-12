@@ -32,7 +32,6 @@ class _HomeStudentScreenState extends State<HomeStudentScreen> {
         // const ProfileStudentScreen(),
         // const LibraryStudentScreen(),
         const UserLibraryScreen(),
-        // const HomeCalendarScreen(),
         const MessengerScreen(),
       ];
     } else {
@@ -42,7 +41,6 @@ class _HomeStudentScreenState extends State<HomeStudentScreen> {
         // const ProfileStudentScreen(),
         // const LibraryStudentScreen(),
         const UserLibraryScreen(),
-        // const HomeCalendarScreen(),
         const MessengerScreen(),
       ];
     }
@@ -87,12 +85,6 @@ class _HomeStudentScreenState extends State<HomeStudentScreen> {
                       ),
                       label: 'Library',
                     ),
-                    // BottomNavigationBarItem(
-                    //   icon: Icon(
-                    //     Icons.calendar_today,
-                    //   ),
-                    //   label: 'Calander',
-                    // ),
                     const BottomNavigationBarItem(
                       icon: Icon(
                         Icons.message,
