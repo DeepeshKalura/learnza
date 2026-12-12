@@ -14,21 +14,22 @@ enum NotificationType {
   meetingInvite,
   groupJoin,
   groupLeave,
-  adminPromotion
+  adminPromotion,
 }
 
 enum AttachmentType { image, video, audio, document, other }
 
 enum Environment { development, production }
 
+/// Maps the compile-time APP_ENV define. Fail-closed: anything other
+/// than exactly 'development' (including absent/empty/misspelled)
+/// stays production, so a shipped build can never silently go local.
+Environment environmentFromDefine(String value) =>
+    value == 'development' ? Environment.development : Environment.production;
+
 enum PostVisibility { public, private, restricted, draft }
 
-enum CommentStatus {
-  active,
-  hidden,
-  deleted,
-  reported,
-}
+enum CommentStatus { active, hidden, deleted, reported }
 
 enum GroupRole { admin, member, guest }
 

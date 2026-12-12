@@ -54,17 +54,24 @@ Rules/indexes are versioned in-repo (`firestore.rules`,
 suite, which makes it the right place to prototype rules changes
 before any deploy. Emulators start empty (no seed data).
 
-**Load-bearing caveats — `emulators:start` alone does NOT point the
-app at the local suite:**
+**Pointing the app at the suite (dev switch, production-safe):**
 
-- `FirebaseService._connectToEmulator()` (`lib/service/firebase_service.dart`)
-  only runs when `environment == Environment.development`, but the
-  registration hard-codes `Environment.production`
-  (`lib/locator/service_locator.dart`). Wiring a dev switch is a
-  follow-up change; until then the app always talks to the real
-  Firebase project, emulators or not.
-- That hook hard-codes host `localhost`, which is wrong for the
-  Android emulator (`10.0.2.2`) and for physical devices (LAN IP).
+```bash
+# Desktop / Android emulator:
+flutter run --dart-define=APP_ENV=development
+# Physical device (replace with your machine's LAN IP):
+flutter run --dart-define=APP_ENV=development --dart-define=EMULATOR_HOST=192.168.x.x
+```
+
+Safety: without the define the app always registers `production`,
+misspelled values fall back to production, and the emulator hook is
+additionally gated on `kDebugMode` — release/profile builds talk to
+real Firebase even if passed the define by mistake. On Android
+emulators the host resolves to `10.0.2.2` automatically in debug;
+physical devices need the explicit `EMULATOR_HOST` override above
+(Flutter has no reliable emulator-vs-physical probe).
+
+**Remaining caveats:**
 - Cloud Functions are not wired to an emulator (`connectToEmulator()`
   in `cloud_functions_service.dart` is never called and `firebase.json`
   has no functions-emulator port); the Python functions need separate

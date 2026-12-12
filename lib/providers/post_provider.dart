@@ -252,19 +252,6 @@ class PostProvider extends ChangeNotifier {
     }
   }
 
-  Stream<List<PostsModel>> getPostsWithPagination(int limit) {
-    return firebaseService.database
-        .collection('posts')
-        .orderBy('createdAt', descending: true)
-        .limit(limit)
-        .snapshots()
-        .map((snapshot) {
-      return snapshot.docs
-          .map((doc) => PostsModel.fromJson(doc.data()))
-          .toList();
-    });
-  }
-
   Stream<Map<PostsModel, UsersModel>> getPostsAndUsersWithPagination(
       int limit) {
     return firebaseService.database
