@@ -14,6 +14,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../model/posts/posts_model.dart';
 import '../../../model/users/users_model.dart';
+import '../../../utils/post_content_text.dart';
 import '../../../utils/resource_util.dart';
 import '../../../utils/theme.dart';
 import '../../common/widget/custom_image_widget.dart';
@@ -72,8 +73,10 @@ class CardPostStudentWidget extends StatelessWidget {
 
     // A slight delay to give visual feedback before the share sheet appears
     Future.delayed(const Duration(milliseconds: 100), () {
+      final content = plainTextFromPostContent(post.content);
       final String textToShare =
-          'Check out this post on e-Shadananda:\n\n*${post.title}*\n\n${post.content}';
+          'Check out this post on e-Shadananda:\n\n*${post.title}*'
+          '${content.isEmpty ? '' : '\n\n$content'}';
 
       SharePlus.instance.share(
         ShareParams(
@@ -107,6 +110,11 @@ class CardPostStudentWidget extends StatelessWidget {
     );
     final isAuthor = currentUserUid == post.authorId;
     final isLiked = post.engagementMetrics.likes.contains(currentUserUid);
+    // Legacy Delta posts would otherwise show raw JSON in the tile
+    // preview; plain posts skip parsing entirely (99% case).
+    final previewContent = post.content.trimLeft().startsWith('[')
+        ? plainTextFromPostContent(post.content)
+        : post.content;
 
     return ShadCard(
       border: const Border(top: BorderSide(color: primaryColor, width: 4)),
@@ -211,7 +219,7 @@ class CardPostStudentWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  post.content,
+                  previewContent,
                   style: const TextStyle(fontSize: 16),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
@@ -327,7 +335,7 @@ class CardPostStudentWidget extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    post.content,
+                    plainTextFromPostContent(post.content),
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                 ],
