@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../model/posts/posts_model.dart';
 import '../../../model/users/users_model.dart';
@@ -22,6 +23,7 @@ class DetailBlogStudentScreen extends StatefulWidget {
 
 class _DetailBlogStudentScreenState extends State<DetailBlogStudentScreen> {
   late QuillController _controller;
+  final _fabKey = GlobalKey();
 
   @override
   void initState() {
@@ -152,13 +154,49 @@ class _DetailBlogStudentScreenState extends State<DetailBlogStudentScreen> {
           const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
         ],
       ),
-      // Optional: Add a floating action button for actions like share, bookmark, etc.
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          // Implement share functionality
-          // Share.share('Check out this blog post: ${widget.post.title}');
-        },
+        key: _fabKey,
+        tooltip: 'Share Post',
+        onPressed: _sharePost,
         child: const Icon(Icons.share),
+      ),
+    );
+  }
+
+  /// Plain-text body for sharing. Current posts are plain text (the
+  /// Quill parser above falls back to an empty doc for them); legacy
+  /// Delta posts parse into real text via the controller. Raw
+  /// content is never shared when it looks like Delta JSON.
+  String _shareableContent() {
+    final parsed = _controller.document.toPlainText().trim();
+    if (parsed.isNotEmpty) return parsed;
+    final raw = widget.post.content.trim();
+    if (raw.startsWith('[') || raw.startsWith('{')) return '';
+    return raw;
+  }
+
+  void _sharePost() {
+    final box = _fabKey.currentContext?.findRenderObject() as RenderBox?;
+    final sharePositionOrigin =
+        box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+    final content = _shareableContent();
+    final authorName = widget.author?.fullName;
+    final textToShare = [
+      'Check out this post on e-Shadananda:',
+      '',
+      '*${widget.post.title}*',
+      if (authorName != null) '',
+      if (authorName != null) 'by $authorName',
+      if (content.isNotEmpty) '',
+      if (content.isNotEmpty) content,
+    ].join('\n');
+
+    SharePlus.instance.share(
+      ShareParams(
+        text: textToShare,
+        title: 'Share Post',
+        subject: widget.post.title,
+        sharePositionOrigin: sharePositionOrigin,
       ),
     );
   }
