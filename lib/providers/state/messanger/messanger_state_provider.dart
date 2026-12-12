@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:learnza/locator/injector.dart' as di;
 import 'package:learnza/model/app_enums.dart';
@@ -19,6 +20,14 @@ class MessengerStateProvider extends ChangeNotifier {
   List<MessengerInterface> chatList = [];
   bool isChatListLoading = false;
   String? chatListError;
+
+  // Chat-list pagination (cursor = raw messenger doc of last page end)
+  static const int _chatListPageSize = 30;
+  DocumentSnapshot? _lastChatDocument;
+  bool _hasMoreChats = true;
+  bool _isLoadingMoreChats = false;
+  bool get hasMoreChats => _hasMoreChats;
+  bool get isLoadingMoreChats => _isLoadingMoreChats;
 
   // State variables for the search functionality
   SearchType _currentSearchType = SearchType.people;
@@ -43,13 +52,50 @@ class MessengerStateProvider extends ChangeNotifier {
     chatListError = null;
     notifyListeners();
     try {
-      // Use the unified provider to get the list of active chats
-      chatList = await _messageProvider.getChatList();
+      // First page; resets pagination (also the pull-to-refresh path).
+      final page = await _messageProvider.getChatList(limit: _chatListPageSize);
+      chatList = page.chats;
+      _lastChatDocument = page.lastDocument;
+      _hasMoreChats = page.hasMore;
     } catch (e) {
       developer.log('Error retrieving user messenger list', error: e);
       chatListError = e.toString();
     } finally {
       isChatListLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Appends the next chat-list page. Kept separate from
+  /// [fetchChatList] so the screen never swaps the whole list for a
+  /// spinner mid-scroll; failures log only (cursor does not advance,
+  /// so the next scroll retries the same page) and deliberately do
+  /// not set [chatListError], which swaps in the error widget.
+  Future<void> loadMoreChatList() async {
+    if (isChatListLoading ||
+        _isLoadingMoreChats ||
+        !_hasMoreChats ||
+        _lastChatDocument == null) {
+      return;
+    }
+    _isLoadingMoreChats = true;
+    notifyListeners();
+    try {
+      final page = await _messageProvider.getChatList(
+          startAfter: _lastChatDocument, limit: _chatListPageSize);
+      // Dedup by conversation id absorbs entries shifted across the
+      // page boundary by a concurrently-arrived message (append-only;
+      // pull-to-refresh re-orders from page 1).
+      final seen = chatList.map((c) => c.id).toSet();
+      for (final chat in page.chats) {
+        if (seen.add(chat.id)) chatList.add(chat);
+      }
+      _lastChatDocument = page.lastDocument;
+      _hasMoreChats = page.hasMore;
+    } catch (e) {
+      developer.log('Error loading more chats', error: e);
+    } finally {
+      _isLoadingMoreChats = false;
       notifyListeners();
     }
   }

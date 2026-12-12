@@ -18,24 +18,43 @@ class MessageProvider {
 
   MessageProvider({required this.firebaseService});
 
-  Future<List<MessengerInterface>> getChatList() async {
+  /// One page of the chat list, newest first. [startAfter] is the raw
+  /// messenger document of the previous page's end (cursor); pass null
+  /// for the first page. The returned record carries the next cursor
+  /// and [hasMore] so callers never stall on a page whose entries were
+  /// all filtered out below (deleted users/groups).
+  Future<
+      ({
+        List<MessengerInterface> chats,
+        DocumentSnapshot? lastDocument,
+        bool hasMore
+      })> getChatList({DocumentSnapshot? startAfter, int limit = 30}) async {
     final uid = firebaseService.auth.currentUser?.uid;
     if (uid == null) {
       log.w("getChatList called but user is not logged in.");
-      return [];
+      return (chats: <MessengerInterface>[], lastDocument: null, hasMore: false);
     }
 
-    log.i("Fetching chat list for user: $uid");
-    final messengerSnap = await firebaseService.database
+    log.i("Fetching chat list page for user: $uid");
+    var query = firebaseService.database
         .collection("users")
         .doc(uid)
         .collection("messenger")
-        .orderBy("lastseen", descending: true)
-        .get();
+        .orderBy("lastseen", descending: true);
+    if (startAfter != null) {
+      query = query.startAfterDocument(startAfter);
+    }
+    final messengerSnap = await query.limit(limit).get();
+
+    // Cursor/hasMore come from the RAW snapshot, before the
+    // missing-user/group filtering below drops entries.
+    final lastDocument =
+        messengerSnap.docs.isEmpty ? null : messengerSnap.docs.last;
+    final hasMore = messengerSnap.docs.length == limit;
 
     if (messengerSnap.docs.isEmpty) {
       log.i("User $uid has no active conversations.");
-      return [];
+      return (chats: <MessengerInterface>[], lastDocument: null, hasMore: false);
     }
     log.i("Found ${messengerSnap.docs.length} conversation entries.");
 
@@ -78,7 +97,7 @@ class MessageProvider {
     }
 
     log.i("Finished building chat list with ${chatList.length} items.");
-    return chatList;
+    return (chats: chatList, lastDocument: lastDocument, hasMore: hasMore);
   }
 
   Future<Map<String, UsersModel>> _fetchUsersInBatches(List<String> ids) async {

@@ -90,25 +90,50 @@ class _MessengerScreenState extends State<MessengerScreen> {
 
                 return RefreshIndicator(
                   onRefresh: () => provider.fetchChatList(),
-                  child: ListView.builder(
-                    itemCount: provider.chatList.length,
-                    itemBuilder: (context, index) {
-                      final consumer = provider.chatList[index];
-                      return MessengerListWidget(
-                        consumer: consumer,
-                        onTap: () {
-                          // --- CORRECTED NAVIGATION ---
-                          context.pushNamed(
-                            AppUrls.messageConsumerScreen,
-                            pathParameters: {'conversationId': consumer.id},
-                            extra: {
-                              'isGroup': consumer.isGroup,
-                              'data': consumer.source,
-                            },
-                          );
-                        },
-                      );
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: (notification) {
+                      if (notification is ScrollUpdateNotification &&
+                          notification.metrics.extentAfter < 300) {
+                        // Provider guards (loading/hasMore/cursor)
+                        // make repeated triggers harmless.
+                        provider.loadMoreChatList();
+                      }
+                      return false;
                     },
+                    child: ListView.builder(
+                      itemCount: provider.chatList.length +
+                          (provider.isLoadingMoreChats ? 1 : 0),
+                      itemBuilder: (context, index) {
+                        if (index >= provider.chatList.length) {
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: Center(
+                              child: SizedBox(
+                                width: 20,
+                                height: 20,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            ),
+                          );
+                        }
+                        final consumer = provider.chatList[index];
+                        return MessengerListWidget(
+                          consumer: consumer,
+                          onTap: () {
+                            // --- CORRECTED NAVIGATION ---
+                            context.pushNamed(
+                              AppUrls.messageConsumerScreen,
+                              pathParameters: {'conversationId': consumer.id},
+                              extra: {
+                                'isGroup': consumer.isGroup,
+                                'data': consumer.source,
+                              },
+                            );
+                          },
+                        );
+                      },
+                    ),
                   ),
                 );
               },
