@@ -78,8 +78,8 @@ class ImageUtils {
           width: width,
           height: height,
           fit: fit,
-          placeholder: (_, __) => placeholder0,
-          errorWidget: (_, __, ___) => error,
+          placeholder: (_, _) => placeholder0,
+          errorWidget: (_, _, _) => error,
         );
       } else {
         img = Image.asset(
@@ -87,7 +87,7 @@ class ImageUtils {
           width: width,
           height: height,
           fit: fit,
-          errorBuilder: (_, __, ___) => error,
+          errorBuilder: (_, _, _) => error,
         );
       }
     }

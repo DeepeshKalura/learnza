@@ -3,7 +3,7 @@ description: A new Flutter project.
 publish_to: none
 version: 1.5.0+1764161435
 environment:
-  sdk: ^3.5.3
+  sdk: ^3.9.0
 dependencies:
   flutter:
     sdk: flutter
