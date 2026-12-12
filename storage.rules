@@ -1,10 +1,113 @@
 rules_version = '2';
 
-// Craft rules based on data in your Firestore database
-// allow write: if firestore.get(
-//    /databases/(default)/documents/users/$(request.auth.uid)).data.isAdmin;
+// Least-privilege Storage rules draft (batch 21, NOT YET DEPLOYED).
+//
+// WARNING: this file replaced a deny-all placeholder. The deployed
+// console rules almost certainly differ (real uploads work in prod,
+// which deny-all would block). Before deploying: snapshot the deployed
+// rules, run the emulator matrix from PR #133 (owner gate), then
+// `firebase deploy --only storage`. See PR body checklist.
+//
+// Path inventory (every writer in lib/ + backend/):
+//   users/posts/{authorId}/{fileName}        post thumbnails (owner write/delete)
+//   users/{userId}/profile/{fileName}        profile photos (owner write)
+//   books/{fileName}                         staff write (backend Admin SDK bypasses rules)
+//   thumbnails/{fileName}                    staff write
+//   group_images/{groupId}/{fileName}        signed-in write (pre-group-doc upload)
+//   chat_attachments/{conversationId}/{fileName}  signed-in write (15MB, mirrors FileService cap)
+//
+// Reads are signed-in everywhere (mirrors firestore.rules isAuthenticated
+// reads); Image.network download URLs bypass rules via token, so display
+// is unaffected. No catch-all users/{uid}/** block on purpose: Firebase
+// grants if ANY matching block grants, so a guard-free catch-all would
+// silently bypass the per-path size/type guards below. Future own-space
+// paths get explicit blocks.
+
 service firebase.storage {
   match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userExists() {
+      return signedIn()
+        && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid));
+    }
+
+    function userData() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return userExists() && userData().role == 'admin';
+    }
+
+    function isStaff() {
+      return userExists() && (userData().role == 'admin' || userData().role == 'teacher');
+    }
+
+    // Post thumbnails. Declared FIRST and explicitly: the generic
+    // users/{userId}/... shape would otherwise bind userId='posts'.
+    match /users/posts/{authorId}/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if (request.auth.uid == authorId || isAdmin())
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth.uid == authorId || isAdmin();
+    }
+
+    // Profile photos.
+    match /users/{userId}/profile/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if (request.auth.uid == userId || isAdmin())
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth.uid == userId || isAdmin();
+    }
+
+    // Library books (PDFs). Backend uploads via Admin SDK bypass rules;
+    // this gates the app-side addBook path and any SDK reads/writes.
+    match /books/{fileName} {
+      allow read: if signedIn();
+      allow write: if isStaff()
+        && request.resource.contentType == 'application/pdf';
+    }
+
+    // Book thumbnails (app writes .jpg, backend may write other image ext).
+    match /thumbnails/{fileName} {
+      allow read: if signedIn();
+      allow write: if isStaff()
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // Group images upload BEFORE the Firestore group doc exists (and
+    // before any memberIds-based check could apply), so write is
+    // signed-in + image/size guards for now. Tighten together with the
+    // future member-scoped firestore.rules change (batch-19 prep).
+    match /group_images/{groupId}/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if signedIn();
+    }
+
+    // Chat attachments. 15MB mirrors FileService.maxFileSizeBytes
+    // (client-side cap in lib/service/file_service.dart). No
+    // contentType restriction: unknown mimes fall back to document
+    // sends. conversationId is not a resolvable Firestore doc, so no
+    // participant check is practical here - UUID filenames make
+    // guessing impractical; accepted residual risk (see PR).
+    match /chat_attachments/{conversationId}/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.size <= 15 * 1024 * 1024;
+      allow delete: if signedIn();
+    }
+
+    // Everything else: deny (explicit, no catch-all grants).
     match /{allPaths=**} {
       allow read, write: if false;
     }
