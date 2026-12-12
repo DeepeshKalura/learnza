@@ -22,12 +22,17 @@ jobs:
   build-and-test:
     name: Run Tests & Analyze
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
-        with:
-          token: ${{ secrets.PAT_TOKEN }}
+        # No PAT_TOKEN here: that secret (2024-12) is expired, which made
+        # checkout fail with "could not read Username" on every run since
+        # at least batch 6. Default GITHUB_TOKEN is enough to read the
+        # repo for analyze/test. Deploy job below still uses PAT_TOKEN
+        # (semantic-release push) - owner must rotate it (see PR).
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
