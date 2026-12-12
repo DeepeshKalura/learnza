@@ -253,8 +253,10 @@ class _AddNewUserWidgetState extends State<AddNewUserWidget> {
                                         role: stateProvider.getSelectedRole,
                                       );
 
+                                      if (!context.mounted) return;
                                       context.pop();
                                     } catch (e) {
+                                      if (!context.mounted) return;
                                       // Dismiss loading dialog
                                       context.pop();
 

@@ -261,18 +261,17 @@ class BooksCardLibraryStudentWidgetState
                                       .get<AnnasArchieveService>()
                                       .getDownloadUrl(widget.booksModel.bookUrl)
                                       .then((value) async {
+                                    if (!context.mounted) return;
                                     if (value['url'] != null) {
-                                      if (mounted) {
-                                        context.pushReplacementNamed(
-                                          AppUrls.annaWebViewScreen,
-                                          extra: {
-                                            'url': value['url'],
-                                            'book': widget.booksModel.copyWith(
-                                              description: value['description'],
-                                            ),
-                                          },
-                                        );
-                                      }
+                                      context.pushReplacementNamed(
+                                        AppUrls.annaWebViewScreen,
+                                        extra: {
+                                          'url': value['url'],
+                                          'book': widget.booksModel.copyWith(
+                                            description: value['description'],
+                                          ),
+                                        },
+                                      );
                                     } else {
                                       ShadToaster.of(context).show(
                                         ShadToast.destructive(
@@ -295,7 +294,7 @@ class BooksCardLibraryStudentWidgetState
                                     }
                                   });
                                 } else {
-                                  if (mounted) {
+                                  if (context.mounted) {
                                     context.pushReplacementNamed(
                                       AppUrls.downloadBookScreen,
                                       extra: {
@@ -323,5 +322,4 @@ class BooksCardLibraryStudentWidgetState
       ),
     );
   }
-
 }
