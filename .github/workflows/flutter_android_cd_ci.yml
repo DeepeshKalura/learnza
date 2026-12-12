@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FLUTTER_VERSION: 3.32.5
+  FLUTTER_VERSION: 3.47.6
   JAVA_VERSION: '21'
   FIREBASE_PROJECT_ID: learnza
 
