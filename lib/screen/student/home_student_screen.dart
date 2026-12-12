@@ -22,7 +22,6 @@ class _HomeStudentScreenState extends State<HomeStudentScreen> {
   List<Widget> _screens = [];
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
 
     if (context.read<AuthProvider>().user?.role == UserRole.admin) {
