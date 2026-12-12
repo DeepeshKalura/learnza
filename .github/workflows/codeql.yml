@@ -45,8 +45,10 @@ jobs:
         include:
         - language: actions
           build-mode: none
-        - language: java-kotlin
-          build-mode: autobuild
+        # java-kotlin intentionally omitted: only native source is the
+        # 5-line template MainActivity.kt; autobuild fails (JDK25 vs
+        # Gradle 8.14.3). Re-add as build-mode: manual if real native
+        # code lands.
         - language: python
           build-mode: none
         # CodeQL supports the following values keywords for 'language': 'actions', 'c-cpp', 'csharp', 'go', 'java-kotlin', 'javascript-typescript', 'python', 'ruby', 'rust', 'swift'
