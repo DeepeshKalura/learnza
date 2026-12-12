@@ -1,39 +1,78 @@
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:learnza/locator/injector.dart' as di;
+import 'package:learnza/providers/auth_provider.dart';
+import 'package:learnza/router/app_routers.dart';
 import 'package:learnza/service/firebase_service.dart';
 import 'package:learnza/service/internet_connectivity_service.dart';
-import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
+import 'package:provider/provider.dart';
 
 import 'app_route_test.mocks.dart';
 
-@GenerateNiceMocks(
-    [MockSpec<FirebaseService>(), MockSpec<InternetConnectivityService>()])
-class MockBuildContext extends Mock implements BuildContext {}
+class MockAuthProvider extends Mock implements AuthProvider {}
 
-class MockGoRouterState extends Mock implements GoRouterState {}
+class MockFirebaseAuth extends Mock implements FirebaseAuth {}
 
 void main() {
   late MockFirebaseService mockFirebaseService;
   late MockInternetConnectivityService mockInternetConnectivityService;
-  late MockBuildContext mockContext;
-  late MockGoRouterState mockState;
+  late MockAuthProvider mockAuthProvider;
+  late MockFirebaseAuth mockFirebaseAuth;
 
-  setUp(() {
+  setUp(() async {
+    await di.injector.reset();
+
     mockFirebaseService = MockFirebaseService();
     mockInternetConnectivityService = MockInternetConnectivityService();
-    mockContext = MockBuildContext();
-    mockState = MockGoRouterState();
+    mockAuthProvider = MockAuthProvider();
+    mockFirebaseAuth = MockFirebaseAuth();
+
+    when(mockFirebaseService.auth).thenReturn(mockFirebaseAuth);
+    when(mockFirebaseAuth.currentUser).thenReturn(null);
+    when(mockInternetConnectivityService.checkConnectivity())
+        .thenAnswer((_) async => false);
+
+    di.injector.registerSingleton<FirebaseService>(mockFirebaseService);
+    di.injector.registerSingleton<InternetConnectivityService>(
+        mockInternetConnectivityService);
   });
 
-  group('AppRouters Tests', () {
-    test('Role Based Redirect', () async {
-      // i will tell how internet will behave
-      when(mockInternetConnectivityService.checkConnectivity())
-          .thenAnswer((_) => Future.value(false));
+  tearDown(() async {
+    await di.injector.reset();
+  });
 
-      expect(true, true);
+  group('roleBasedRedirect', () {
+    testWidgets('offline connectivity routes /auth to /offline-library',
+        (tester) async {
+      final router = GoRouter(
+        initialLocation: '/auth',
+        routes: [
+          GoRoute(
+            path: '/auth',
+            redirect: roleBasedRedirect,
+            builder: (_, __) => const Text('login'),
+          ),
+          GoRoute(
+            path: '/offline-library',
+            builder: (_, __) => const Text('offline'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AuthProvider>.value(
+          value: mockAuthProvider,
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('offline'), findsOneWidget);
+      expect(find.text('login'), findsNothing);
     });
   });
 }
