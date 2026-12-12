@@ -5,6 +5,33 @@ Utility functions for the application.
 import random
 
 
+def generate_search_keywords(text: str) -> list:
+    """
+    Generate all unique lowercase substrings from each whitespace part
+    of the input text (typically a full name).
+
+    Server precedent: backend/update_firestore_users.py (backfill).
+    Per-part substrings keep arrays bounded; accepted consequence:
+    multi-word phrase queries don't match (people search lowercases
+    the whole query and arrayContains-matches single elements).
+
+    Returns an empty list for empty input.
+    """
+    if not text:
+        return []
+
+    keywords = set()
+    lowercase_text = text.lower()
+
+    for part in lowercase_text.split():
+        if part:
+            for i in range(len(part)):
+                for j in range(i + 1, len(part) + 1):
+                    keywords.add(part[i:j])
+
+    return sorted(keywords)
+
+
 def create_random_avatar():
     """
     Generates a random avatar URL using the DiceBear Adventurer API.

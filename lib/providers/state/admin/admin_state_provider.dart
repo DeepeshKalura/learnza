@@ -43,11 +43,19 @@ class AdminStateProvider extends ChangeNotifier {
     createNewUserLoading = true;
     notifyListeners();
     try {
-      await di.injector.get<CloudFunctionsService>().createUserByAdmin(
-            email: email,
-            role: role,
-            fullName: fullName,
-          );
+      final result =
+          await di.injector.get<CloudFunctionsService>().createUserByAdmin(
+                email: email,
+                role: role,
+                fullName: fullName,
+              );
+      // createUserByAdmin never throws (returns success:false maps):
+      // surface failures instead of silently popping as if saved.
+      // (Flagged for owner review in PR - error text may include the
+      // raw HTTP body on CF errors.)
+      if (result['success'] != true) {
+        throw Exception(result['error']?.toString() ?? 'Failed to create user');
+      }
       user = await di.injector.get<UsersProvider>().getAllUser();
     } catch (e, s) {
       developer.log('createNewUser', error: e, stackTrace: s);
