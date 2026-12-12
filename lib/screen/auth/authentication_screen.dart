@@ -169,6 +169,9 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                       size: 20,
                     ),
                     suffixIcon: IconButton(
+                      tooltip: authProvider.obscure
+                          ? 'Show password'
+                          : 'Hide password',
                       icon: Icon(
                         authProvider.obscure
                             ? Icons.visibility_off

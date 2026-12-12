@@ -52,6 +52,7 @@ class _SearchMessengerScreenState extends State<SearchMessengerScreen>
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          tooltip: 'Back',
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
@@ -64,6 +65,7 @@ class _SearchMessengerScreenState extends State<SearchMessengerScreen>
             border: InputBorder.none,
             suffixIcon: _searchController.text.isNotEmpty
                 ? IconButton(
+                    tooltip: 'Clear search',
                     icon: const Icon(Icons.clear),
                     onPressed: () {
                       _searchController.clear();
