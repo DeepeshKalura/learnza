@@ -41,12 +41,6 @@ class GroupDetailsScreen extends StatelessWidget {
 
             // Members Section
             _buildMembersSection(context),
-
-            // Media, Links, and Docs Section
-            // _buildMediaSection(),
-
-            // Settings Section
-            // _buildSettingsSection(),
           ],
         ),
       ),
@@ -232,76 +226,6 @@ class GroupDetailsScreen extends StatelessWidget {
                 ),
               );
             },
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMediaSection() {
-    return Container(
-      margin: const EdgeInsets.only(top: 8),
-      color: Colors.white,
-      child: Column(
-        children: [
-          ListTile(
-            leading: const Icon(Icons.photo_library),
-            title: const Text('Media, links, and docs'),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-            onTap: () {},
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSettingsSection() {
-    return Container(
-      margin: const EdgeInsets.only(top: 8),
-      color: Colors.white,
-      child: Column(
-        children: [
-          ListTile(
-            leading: const Icon(Icons.notifications),
-            title: const Text('Mute notifications'),
-            trailing: Switch(
-              value: false,
-              onChanged: (value) {},
-            ),
-          ),
-          const ListTile(
-            leading: Icon(Icons.music_note),
-            title: Text('Custom notifications'),
-          ),
-          const ListTile(
-            leading: Icon(Icons.photo),
-            title: Text('Media visibility'),
-          ),
-          const ListTile(
-            leading: Icon(Icons.lock),
-            title: Text('Encryption'),
-            subtitle: Text('Messages are end-to-end encrypted'),
-          ),
-          ListTile(
-            leading: const Icon(Icons.timer),
-            title: const Text('Disappearing messages'),
-            subtitle: const Text('Off'),
-            onTap: () {},
-          ),
-          ListTile(
-            leading: const Icon(Icons.block),
-            title: Text('Block ${group.name}'),
-            titleTextStyle: const TextStyle(color: Colors.red),
-          ),
-          ListTile(
-            leading: const Icon(Icons.thumb_down),
-            title: Text('Report ${group.name}'),
-            titleTextStyle: const TextStyle(color: Colors.red),
-          ),
-          const ListTile(
-            leading: Icon(Icons.exit_to_app),
-            title: Text('Exit group'),
-            titleTextStyle: TextStyle(color: Colors.red),
           ),
         ],
       ),
