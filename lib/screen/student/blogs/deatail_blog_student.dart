@@ -41,8 +41,18 @@ class _DetailBlogStudentScreenState extends State<DetailBlogStudentScreen> {
         selection: const TextSelection.collapsed(offset: 0),
       );
     } catch (e) {
-      // Fallback if parsing fails
-      _controller = QuillController.basic();
+      // Fallback if parsing fails. Current posts store plain text
+      // (only legacy posts are Delta JSON); render it instead of a
+      // blank document. Whitespace-only keeps the empty basic doc.
+      final raw = widget.post.content;
+      if (raw.trim().isEmpty) {
+        _controller = QuillController.basic();
+      } else {
+        _controller = QuillController(
+          document: Document()..insert(0, raw),
+          selection: const TextSelection.collapsed(offset: 0),
+        );
+      }
     }
   }
 
