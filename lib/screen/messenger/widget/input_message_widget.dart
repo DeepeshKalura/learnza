@@ -226,7 +226,7 @@ class InputMessageWidgetState extends State<InputMessageWidget> {
   }
 
   Future<void> _pickDocument() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles();
+    FilePickerResult? result = await FilePicker.pickFiles();
     if (result != null && result.files.single.path != null && mounted) {
       _navigateToPreview(context, File(result.files.single.path!));
     }
