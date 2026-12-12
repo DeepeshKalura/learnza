@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:feedback/feedback.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:learnza/app_config.dart';
 import 'package:learnza/l10n/app_localizations.dart';
@@ -28,7 +29,6 @@ import 'providers/state/libary/course_book_libary_state_provider.dart';
 import 'providers/state/libary/download_books_libary_state_provider.dart';
 import 'providers/state/libary/literature_book_library_state_provider.dart';
 import 'providers/state/messanger/messanger_state_provider.dart';
-import 'providers/state/posts/post_editor_sate_provider.dart';
 import 'providers/state/posts/posts_state_provider.dart';
 import 'providers/state/settings/settings_state_provider.dart';
 import 'providers/state/student/libary_student_state_provider.dart';
@@ -257,11 +257,6 @@ class MyApp extends StatelessWidget {
             ),
             ChangeNotifierProvider(
               create: (context) {
-                return PostEditorStateProvider();
-              },
-            ),
-            ChangeNotifierProvider(
-              create: (context) {
                 return MessengerStateProvider();
               },
             ),
@@ -283,23 +278,28 @@ class MyApp extends StatelessWidget {
                 );
               }
 
-              return ShadApp.router(
-                debugShowCheckedModeBanner: false,
-                locale: Locale(
-                  userPreferenceProvider.currentLanguage,
+              // BetterFeedback ancestor: without it, BetterFeedback.of()
+              // in the drawer/about feedback buttons asserted/threw and
+              // no feedback UI ever appeared (#106).
+              return BetterFeedback(
+                child: ShadApp.router(
+                  debugShowCheckedModeBanner: false,
+                  locale: Locale(
+                    userPreferenceProvider.currentLanguage,
+                  ),
+                  localizationsDelegates: const [
+                    AppLocalizations.delegate,
+                    GlobalMaterialLocalizations.delegate,
+                    GlobalWidgetsLocalizations.delegate,
+                    GlobalCupertinoLocalizations.delegate,
+                  ],
+                  supportedLocales: L10n.all,
+                  title: 'Shadananda',
+                  theme: userPreferenceProvider.isDarkMode
+                      ? darkThemeData
+                      : lightThemeData,
+                  routerConfig: AppRouters.router,
                 ),
-                localizationsDelegates: const [
-                  AppLocalizations.delegate,
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
-                ],
-                supportedLocales: L10n.all,
-                title: 'Shadananda',
-                theme: userPreferenceProvider.isDarkMode
-                    ? darkThemeData
-                    : lightThemeData,
-                routerConfig: AppRouters.router,
               );
             },
           ),

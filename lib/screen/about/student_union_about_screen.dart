@@ -6,6 +6,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 
 import '../../app_config.dart';
 import '../../gen/assets.gen.dart';
+import '../../utils/logger.dart';
 import 'widget/isu_header_card_widget.dart';
 import 'widget/student_council_member_card.dart';
 
@@ -30,14 +31,35 @@ class StudentUnionAboutScreen extends StatelessWidget {
             onPressed: () {
               final githubtoken = di.injector<AppConfig>().githubToken;
               final repoUrl = di.injector<AppConfig>().repoUrl;
-              BetterFeedback.of(context).showAndUploadToGitHub(
-                repoUrl: repoUrl,
-                gitHubToken: githubtoken,
-                deviceInfo: true,
-                packageInfo: true,
-                labels: ['feedback', 'issue', 'enhancement', 'bug'],
-                extraData: StackTrace.current.toString(),
-              );
+              BetterFeedback.of(context)
+                  .showAndUploadToGitHub(
+                    repoUrl: repoUrl,
+                    gitHubToken: githubtoken,
+                    deviceInfo: true,
+                    packageInfo: true,
+                    labels: ['feedback', 'issue', 'enhancement', 'bug'],
+                    extraData: StackTrace.current.toString(),
+                    onSucces: (_) {
+                      log.i('Feedback submitted to GitHub');
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Feedback sent')),
+                        );
+                      }
+                    },
+                    onError: (Object error) {
+                      log.e('Feedback upload failed', error: error);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                                'Could not send feedback. Please try again.'),
+                          ),
+                        );
+                      }
+                    },
+                  )
+                  .ignore();
             },
           ),
         ],

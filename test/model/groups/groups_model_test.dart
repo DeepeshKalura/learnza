@@ -211,4 +211,16 @@ void main() {
 
     expect(member.role.name, "admin");
   });
+
+  test('nameLower extension trims and lowercases the group name', () {
+    final group = GroupsModel(
+      id: 'g1',
+      name: '  Coding Club  ',
+      members: const [],
+      createdAt: DateTime(2025, 1, 1),
+      updatedAt: DateTime(2025, 1, 1),
+    );
+
+    expect(group.nameLower, 'coding club');
+  });
 }

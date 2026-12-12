@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:learnza/gen/assets.gen.dart';
@@ -46,7 +47,34 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
     super.dispose();
   }
 
+  /// Friendly copy for known FirebaseAuth codes (#95); anything else
+  /// (e.g. profile-load failures from getUser) keeps the raw message.
+  /// Plain strings match this file's existing fallback style (no ARB
+  /// regen in this batch). Credential failures are expected user
+  /// errors - deliberately not sent to Sentry (provider already logs).
+  String _loginErrorMessage(Object e) {
+    if (e is FirebaseAuthException) {
+      switch (e.code) {
+        case 'wrong-password':
+        case 'user-not-found':
+        case 'invalid-credential':
+        case 'invalid-email':
+          return 'Invalid email or password.';
+        case 'network-request-failed':
+          return 'Network error. Please check your connection.';
+        case 'too-many-requests':
+          return 'Too many attempts. Please wait and try again.';
+        case 'user-disabled':
+          return 'This account has been disabled.';
+      }
+    }
+    return e.toString();
+  }
+
   void _handleLogin() async {
+    // Button disables on isLoading, but only after the next rebuild:
+    // guard here against same-frame double-taps (#95).
+    if (context.read<AuthProvider>().isLoading) return;
     if (_formKey.currentState!.validate()) {
       try {
         await context.read<AuthProvider>().login(
@@ -66,7 +94,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                     'Uh oh! Something went wrong',
               ),
               description: Text(
-                e.toString(),
+                _loginErrorMessage(e),
               ),
               action: ShadButton.destructive(
                 decoration: ShadDecoration(

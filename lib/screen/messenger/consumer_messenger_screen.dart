@@ -3,34 +3,125 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../interface/messenger_interface.dart';
+import '../../locator/injector.dart' as di;
 import '../../providers/auth_provider.dart';
+import '../../providers/model/groups_provider.dart' as model_groups_provider;
+import '../../providers/model/users_provider.dart' as model_users_provider;
 import '../../providers/state/messanger/chat_state_provider.dart';
 import '../../router/app_urls.dart';
 import '../../utils/image_utils.dart';
+import '../../utils/logger.dart';
 import '../../utils/resource_util.dart';
 import 'widget/input_message_widget.dart';
 import 'widget/message_bubble_group_widget.dart';
 
-class ConsumerMessengerScreen extends StatelessWidget {
+class ConsumerMessengerScreen extends StatefulWidget {
   const ConsumerMessengerScreen({
     super.key,
     required this.conversationId,
-    required this.isGroup,
-    required this.interface,
+    this.isGroup = false,
+    this.interface,
   });
 
   final String conversationId;
+
+  /// Hint for the fetch-by-id fallback only; when [interface] is
+  /// present, its own type is authoritative.
   final bool isGroup;
-  final MessengerInterface interface;
+
+  /// Present on the normal in-app navigation path (extra object). Null
+  /// only when opened without extra (refresh/deep-link/restore): the
+  /// header is then fetched by [conversationId] (see _fetchInterface).
+  final MessengerInterface? interface;
+
+  @override
+  State<ConsumerMessengerScreen> createState() =>
+      _ConsumerMessengerScreenState();
+}
+
+class _ConsumerMessengerScreenState extends State<ConsumerMessengerScreen> {
+  Future<MessengerInterface?>? _interfaceFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.interface == null) {
+      _interfaceFuture = _fetchInterface();
+    }
+  }
+
+  Future<MessengerInterface?> _fetchInterface() async {
+    try {
+      if (widget.isGroup) {
+        final group = await di.injector
+            .get<model_groups_provider.GroupsProvider>()
+            .getGroupById(widget.conversationId);
+        if (group != null) return MessengerInterface(group);
+        final user = await di.injector
+            .get<model_users_provider.UsersProvider>()
+            .getUserById(widget.conversationId);
+        return user == null ? null : MessengerInterface(user);
+      }
+      final user = await di.injector
+          .get<model_users_provider.UsersProvider>()
+          .getUserById(widget.conversationId);
+      if (user != null) return MessengerInterface(user);
+      final group = await di.injector
+          .get<model_groups_provider.GroupsProvider>()
+          .getGroupById(widget.conversationId);
+      return group == null ? null : MessengerInterface(group);
+    } catch (e, s) {
+      log.e('Failed to fetch conversation header', error: e, stackTrace: s);
+      return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final resolved = widget.interface;
+    if (resolved != null) return _buildChat(context, resolved);
+
+    return FutureBuilder<MessengerInterface?>(
+      future: _interfaceFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final fetched = snapshot.data;
+        if (fetched == null) {
+          return Scaffold(
+            appBar: AppBar(
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                tooltip: 'Back',
+                onPressed: () => context.pop(),
+              ),
+            ),
+            body: const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  'This conversation is no longer available.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          );
+        }
+        return _buildChat(context, fetched);
+      },
+    );
+  }
+
+  Widget _buildChat(BuildContext context, MessengerInterface interface) {
     // Create and provide the ChatStateProvider specifically for this chat screen.
     // It will be disposed automatically when the screen is closed.
     return ChangeNotifierProvider(
       create: (_) => ChatStateProvider(
-        conversationId: conversationId,
-        isGroupChat: isGroup,
+        conversationId: widget.conversationId,
+        isGroupChat: interface.isGroup,
       ),
       child: Scaffold(
         // Use a Consumer to get the context that has the ChatStateProvider.
@@ -38,11 +129,11 @@ class ConsumerMessengerScreen extends StatelessWidget {
           builder: (context, chatProvider, _) {
             return Column(
               children: [
-                _buildCustomAppBar(context),
+                _buildCustomAppBar(context, interface),
                 Expanded(
                   child: _buildMessagesList(context, chatProvider),
                 ),
-                _buildMessageInput(context),
+                _buildMessageInput(context, interface),
               ],
             );
           },
@@ -51,7 +142,8 @@ class ConsumerMessengerScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomAppBar(BuildContext context) {
+  Widget _buildCustomAppBar(
+      BuildContext context, MessengerInterface interface) {
     return AppBar(
       leading: IconButton(
         icon: const Icon(Icons.arrow_back),
@@ -140,14 +232,14 @@ class ConsumerMessengerScreen extends StatelessWidget {
             icon: const Icon(Icons.more_vert),
             tooltip: 'More options',
             onPressed: () {
-              _showUserOptions(context);
+              _showUserOptions(context, interface);
             },
           ),
       ],
     );
   }
 
-  void _showUserOptions(BuildContext context) {
+  void _showUserOptions(BuildContext context, MessengerInterface interface) {
     if (interface.isGroup) return;
 
     showModalBottomSheet(
@@ -227,7 +319,8 @@ class ConsumerMessengerScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMessageInput(BuildContext context) {
+  Widget _buildMessageInput(
+      BuildContext context, MessengerInterface interface) {
     final currentUserId = context.read<AuthProvider>().user?.uid ?? "";
 
     if (!interface.isGroup && interface.isUserBlocked(currentUserId)) {

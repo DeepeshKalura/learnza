@@ -57,6 +57,7 @@ class GroupsProvider {
       final Map<String, dynamic> groupJson = {
         'id': groupsModel.id,
         'name': groupsModel.name,
+        'nameLower': groupsModel.nameLower,
         'description': groupsModel.description,
         'imageUrl': groupsModel.imageUrl,
         'coverImageUrl': groupsModel.coverImageUrl,
@@ -88,12 +89,23 @@ class GroupsProvider {
       await firebaseService.database
           .collection("groups")
           .doc(groupsModel.id)
-          .update(
-            groupsModel.toJson(),
-          );
+          .update({
+        ...groupsModel.toJson(),
+        'nameLower': groupsModel.nameLower,
+      });
     } catch (e, s) {
       developer.log('Error updating groups', error: e, stackTrace: s);
     }
+  }
+
+  /// Single group by document id (mirrors the documentId batch fetch
+  /// in message_provider). Null when missing; errors throw. Used by
+  /// the messenger route fetch-by-id fallback.
+  Future<GroupsModel?> getGroupById(String groupId) async {
+    final doc =
+        await firebaseService.database.collection('groups').doc(groupId).get();
+    if (!doc.exists || doc.data() == null) return null;
+    return GroupsModel.fromJson(doc.data()!);
   }
 
   Future<void> deleteGroups({required String id}) async {
@@ -118,14 +130,32 @@ class GroupsProvider {
   }
 
   Future<List<GroupsModel>> searchGroupsByName(String query,
-      {int limit = 100}) async {
+      {int limit = 20}) async {
     if (query.isEmpty) return [];
 
     query = query.toLowerCase().trim();
+    if (query.isEmpty) return [];
 
     try {
-      final allGroups = await _fetchAllGroups();
+      // Prefix search on the dual-written lowercase field (mirrors
+      // books' bookTitleLower search). Groups created before this
+      // field existed have no nameLower and miss here, so an empty
+      // prefix result falls back to the legacy fetch-all contains()
+      // filter below - remove the fallback once the owner has run
+      // backend/backfill_group_name_lower.py and confirmed counts.
+      final snapshot = await firebaseService.database
+          .collection('groups')
+          .orderBy('nameLower')
+          .startAt([query])
+          .endAt(['$query\uf8ff'])
+          .limit(limit)
+          .get();
 
+      final prefixResults =
+          snapshot.docs.map((doc) => GroupsModel.fromJson(doc.data())).toList();
+      if (prefixResults.isNotEmpty) return prefixResults;
+
+      final allGroups = await _fetchAllGroups();
       return allGroups
           .where((group) => group.name.toLowerCase().contains(query))
           .take(limit)
