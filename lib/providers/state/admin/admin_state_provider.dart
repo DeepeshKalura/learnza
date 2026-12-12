@@ -43,12 +43,9 @@ class AdminStateProvider extends ChangeNotifier {
     createNewUserLoading = true;
     notifyListeners();
     try {
-      final result =
-          await di.injector.get<CloudFunctionsService>().createUserByAdmin(
-                email: email,
-                role: role,
-                fullName: fullName,
-              );
+      final result = await di.injector
+          .get<CloudFunctionsService>()
+          .createUserByAdmin(email: email, role: role, fullName: fullName);
       // createUserByAdmin never throws (returns success:false maps):
       // surface failures instead of silently popping as if saved.
       // (Flagged for owner review in PR - error text may include the

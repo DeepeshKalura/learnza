@@ -33,11 +33,14 @@ class AppConfig {
     if (normalized.endsWith('.git')) {
       normalized = normalized.substring(0, normalized.length - 4);
     }
-    final urlParts =
-        normalized.split('/').where((part) => part.isNotEmpty).toList();
+    final urlParts = normalized
+        .split('/')
+        .where((part) => part.isNotEmpty)
+        .toList();
     if (urlParts.length != 3 || urlParts[0] != 'github.com') {
       throw Exception(
-          'Invalid GITHUB_BASE_URL format in .env file. Expected "github.com/owner/repo".');
+        'Invalid GITHUB_BASE_URL format in .env file. Expected "github.com/owner/repo".',
+      );
     }
     githubOwner = urlParts[1];
     githubRepo = urlParts[2];

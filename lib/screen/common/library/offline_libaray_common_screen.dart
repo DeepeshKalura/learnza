@@ -54,9 +54,7 @@ class OfflineLibraryCommonScreenState
         builder: (context, provider, child) {
           // Check if books are null (initial state)
           if (provider.offlineBooks == null) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           // Check if books list is empty

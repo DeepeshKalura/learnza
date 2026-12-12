@@ -78,9 +78,9 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
     if (_formKey.currentState!.validate()) {
       try {
         await context.read<AuthProvider>().login(
-              _emailController.text,
-              _passwordController.text,
-            );
+          _emailController.text,
+          _passwordController.text,
+        );
 
         if (mounted) {
           getRedirectPathByRole();
@@ -93,9 +93,7 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                 AppLocalizations.of(context)?.errorTitle ??
                     'Uh oh! Something went wrong',
               ),
-              description: Text(
-                _loginErrorMessage(e),
-              ),
+              description: Text(_loginErrorMessage(e)),
               action: ShadButton.destructive(
                 decoration: ShadDecoration(
                   border: ShadBorder.all(
@@ -131,9 +129,9 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
           Text(
             AppLocalizations.of(context)?.loginMessage ??
                 'Enter your credentials you get from Shadananda mail and enjoy countless books',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Colors.grey,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(color: Colors.grey),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 32),
@@ -149,10 +147,11 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
               cursorColor: primaryColor,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)?.emailLabel ?? 'Email',
-                labelStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontSize: 18,
-                    ),
-                hintText: AppLocalizations.of(context)?.emailPlaceholder ??
+                labelStyle: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(fontSize: 18),
+                hintText:
+                    AppLocalizations.of(context)?.emailPlaceholder ??
                     'Enter your email',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -175,21 +174,24 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                   obscureText: authProvider.obscure,
                   cursorColor: primaryColor,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context)?.passwordLabel ??
+                    labelText:
+                        AppLocalizations.of(context)?.passwordLabel ??
                         'Password',
-                    labelStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          fontSize: 18,
-                        ),
+                    labelStyle: Theme.of(
+                      context,
+                    ).textTheme.bodyLarge?.copyWith(fontSize: 18),
                     hintText:
                         AppLocalizations.of(context)?.passwordPlaceholder ??
-                            'Enter your password',
+                        'Enter your password',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide:
-                          const BorderSide(color: primaryColor, width: 2),
+                      borderSide: const BorderSide(
+                        color: primaryColor,
+                        width: 2,
+                      ),
                     ),
                     prefixIcon: const Icon(
                       Icons.lock_outline,
@@ -247,15 +249,16 @@ class _AuthenticationScreenState extends State<AuthenticationScreen> {
                         width: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
                         ),
                       )
                     : Text(
                         AppLocalizations.of(context)?.loginButton ?? 'Login',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              color: Colors.white,
-                            ),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.titleLarge?.copyWith(color: Colors.white),
                       ),
               );
             },

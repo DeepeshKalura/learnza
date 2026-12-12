@@ -9,20 +9,14 @@ class UserCardCommonWidget extends StatelessWidget {
   final UsersModel user;
   final Function()? onTap;
 
-  const UserCardCommonWidget({
-    super.key,
-    required this.user,
-    this.onTap,
-  });
+  const UserCardCommonWidget({super.key, required this.user, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Card(
       elevation: 3,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
@@ -60,7 +54,9 @@ class UserCardCommonWidget extends StatelessWidget {
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: user.isOnline ? Colors.green : Colors.grey,
                             borderRadius: BorderRadius.circular(12),
@@ -122,18 +118,11 @@ class UserCardCommonWidget extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: 14,
-            color: Colors.grey.shade700,
-          ),
+          Icon(icon, size: 14, color: Colors.grey.shade700),
           const SizedBox(width: 4),
           Text(
             label,
-            style: TextStyle(
-              color: Colors.grey.shade700,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
           ),
         ],
       ),

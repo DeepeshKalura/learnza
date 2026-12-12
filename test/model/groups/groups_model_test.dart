@@ -12,14 +12,8 @@ void main() {
         imageUrl: 'http://example.com/image.png',
         coverImageUrl: 'http://example.com/cover.png',
         members: [
-          const GroupMember(
-            id: "admin1",
-            role: GroupRole.admin,
-          ),
-          const GroupMember(
-            id: "member1",
-            role: GroupRole.member,
-          ),
+          const GroupMember(id: "admin1", role: GroupRole.admin),
+          const GroupMember(id: "member1", role: GroupRole.member),
         ],
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
@@ -46,12 +40,7 @@ void main() {
         description: 'A test group',
         imageUrl: 'http://example.com/image.png',
         coverImageUrl: 'http://example.com/cover.png',
-        members: [
-          const GroupMember(
-            id: "admin1",
-            role: GroupRole.admin,
-          ),
-        ],
+        members: [const GroupMember(id: "admin1", role: GroupRole.admin)],
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );
@@ -75,31 +64,21 @@ void main() {
         id: '1',
         name: 'Test Group',
         members: [
-          const GroupMember(
-            id: "admin1",
-            role: GroupRole.admin,
-          ),
-          const GroupMember(
-            id: "member1",
-            role: GroupRole.member,
-          ),
-          const GroupMember(
-            id: "admin2",
-            role: GroupRole.admin,
-          ),
-          const GroupMember(
-            id: "member2",
-            role: GroupRole.member,
-          ),
+          const GroupMember(id: "admin1", role: GroupRole.admin),
+          const GroupMember(id: "member1", role: GroupRole.member),
+          const GroupMember(id: "admin2", role: GroupRole.admin),
+          const GroupMember(id: "member2", role: GroupRole.member),
         ],
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );
 
-      final admins =
-          group.members.where((m) => m.role == GroupRole.admin).toList();
-      final members =
-          group.members.where((m) => m.role == GroupRole.member).toList();
+      final admins = group.members
+          .where((m) => m.role == GroupRole.admin)
+          .toList();
+      final members = group.members
+          .where((m) => m.role == GroupRole.member)
+          .toList();
 
       expect(admins.length, 2);
       expect(admins.map((a) => a.id), containsAll(["admin1", "admin2"]));
@@ -111,12 +90,7 @@ void main() {
       final group = GroupsModel(
         id: '1',
         name: 'Test Group',
-        members: [
-          const GroupMember(
-            id: "admin1",
-            role: GroupRole.admin,
-          ),
-        ],
+        members: [const GroupMember(id: "admin1", role: GroupRole.admin)],
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );
@@ -135,21 +109,23 @@ void main() {
       "imageUrl":
           "https://firebasestorage.googleapis.com/v0/b/learnza.firebasestorage.app/o/group_images%2FulmvcnIxpZfcv7ROMbZW%2F1732705567219?alt=media&token=d0523bfd-1bb8-4f10-ad36-458338cc6dcf",
       "members": [
-        {"role": "admin", "id": "703b4ed3-04da-4fb8-9304-6ed4381307db"}
+        {"role": "admin", "id": "703b4ed3-04da-4fb8-9304-6ed4381307db"},
       ],
       "name": "Building Lover",
       "description":
           "We love building so we will create and create them to make it modern world",
       "privacy": "public",
       "id": "e898e745-90f8-4d53-b3e0-a3c2996d9b6b",
-      "updatedAt": "2024-11-27T16:36:02.241777"
+      "updatedAt": "2024-11-27T16:36:02.241777",
     };
     final group = GroupsModel.fromJson(json);
 
     expect(group.id, 'e898e745-90f8-4d53-b3e0-a3c2996d9b6b');
     expect(group.name, 'Building Lover');
-    expect(group.description,
-        'We love building so we will create and create them to make it modern world');
+    expect(
+      group.description,
+      'We love building so we will create and create them to make it modern world',
+    );
 
     expect(group.members.length, 1);
     expect(group.members[0].id, '703b4ed3-04da-4fb8-9304-6ed4381307db');

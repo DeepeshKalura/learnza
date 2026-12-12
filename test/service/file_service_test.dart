@@ -51,36 +51,44 @@ void main() {
   // which never reach the awaited UploadTask.
   group('uploadFile', () {
     test(
-        'should throw FileSizeLimitExceededException if file size is over limit',
-        () async {
-      when(() => mockFile.length()).thenAnswer(
-          (_) async => (FileService.maxFileSizeMB + 1) * 1024 * 1024);
+      'should throw FileSizeLimitExceededException if file size is over limit',
+      () async {
+        when(() => mockFile.length()).thenAnswer(
+          (_) async => (FileService.maxFileSizeMB + 1) * 1024 * 1024,
+        );
 
-      await expectLater(
-        () => fileService.uploadFile(mockFile, 'test_path'),
-        throwsA(isA<FileSizeLimitExceededException>()),
-      );
-      verifyNever(() => mockReference.putFile(any()));
-    });
+        await expectLater(
+          () => fileService.uploadFile(mockFile, 'test_path'),
+          throwsA(isA<FileSizeLimitExceededException>()),
+        );
+        verifyNever(() => mockReference.putFile(any()));
+      },
+    );
 
-    test('should throw an Exception if FirebaseStorage.putFile fails',
-        () async {
-      when(() => mockFile.path).thenReturn('/tmp/some/file.jpg');
-      when(() => mockFile.length()).thenAnswer((_) async => 5 * 1024 * 1024);
-      when(() => mockReference.putFile(any())).thenThrow(
-        firebase_storage.FirebaseException(
-            plugin: 'storage', message: 'Permission denied'),
-      );
+    test(
+      'should throw an Exception if FirebaseStorage.putFile fails',
+      () async {
+        when(() => mockFile.path).thenReturn('/tmp/some/file.jpg');
+        when(() => mockFile.length()).thenAnswer((_) async => 5 * 1024 * 1024);
+        when(() => mockReference.putFile(any())).thenThrow(
+          firebase_storage.FirebaseException(
+            plugin: 'storage',
+            message: 'Permission denied',
+          ),
+        );
 
-      await expectLater(
-        () => fileService.uploadFile(mockFile, 'test_path'),
-        throwsA(isA<Exception>().having(
-          (e) => e.toString(),
-          'message',
-          contains('Failed to upload'),
-        )),
-      );
-    });
+        await expectLater(
+          () => fileService.uploadFile(mockFile, 'test_path'),
+          throwsA(
+            isA<Exception>().having(
+              (e) => e.toString(),
+              'message',
+              contains('Failed to upload'),
+            ),
+          ),
+        );
+      },
+    );
 
     test('should wrap unexpected putFile errors', () async {
       when(() => mockFile.path).thenReturn('/tmp/some/file.jpg');
@@ -89,11 +97,13 @@ void main() {
 
       await expectLater(
         () => fileService.uploadFile(mockFile, 'test_path'),
-        throwsA(isA<Exception>().having(
-          (e) => e.toString(),
-          'message',
-          contains('unexpected error'),
-        )),
+        throwsA(
+          isA<Exception>().having(
+            (e) => e.toString(),
+            'message',
+            contains('unexpected error'),
+          ),
+        ),
       );
     });
   });

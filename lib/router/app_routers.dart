@@ -55,9 +55,7 @@ class AppRouters {
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('Error: ${state.error}'),
-            ],
+            children: [Text('Error: ${state.error}')],
           ),
         ),
       );
@@ -137,28 +135,29 @@ class AppRouters {
       ),
 
       GoRoute(
-          path: '/profile',
-          name: AppUrls.userProfileScreen,
-          builder: (context, state) {
-            // extra is null on refresh/deep-link: degrade, don't throw
-            // in the builder (batch-6 read-book pattern).
-            final extra = state.extra;
-            final user = extra is Map ? extra['user'] : null;
-            if (user is! UsersModel) {
-              return const Scaffold(
-                body: Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text(
-                      'This profile is no longer available. Open it from the chat or users list.',
-                      textAlign: TextAlign.center,
-                    ),
+        path: '/profile',
+        name: AppUrls.userProfileScreen,
+        builder: (context, state) {
+          // extra is null on refresh/deep-link: degrade, don't throw
+          // in the builder (batch-6 read-book pattern).
+          final extra = state.extra;
+          final user = extra is Map ? extra['user'] : null;
+          if (user is! UsersModel) {
+            return const Scaffold(
+              body: Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text(
+                    'This profile is no longer available. Open it from the chat or users list.',
+                    textAlign: TextAlign.center,
                   ),
                 ),
-              );
-            }
-            return UserProfileScreen(user: user);
-          }),
+              ),
+            );
+          }
+          return UserProfileScreen(user: user);
+        },
+      ),
 
       GoRoute(
         path: "/download-page",
@@ -338,9 +337,7 @@ class AppRouters {
             path: "/messenger/search",
             name: AppUrls.searchMessengerScreen,
             pageBuilder: (context, state) {
-              return SearchMessengerPage(
-                child: const SearchMessengerScreen(),
-              );
+              return SearchMessengerPage(child: const SearchMessengerScreen());
             },
           ),
           GoRoute(
@@ -379,7 +376,7 @@ class AppRouters {
               }
               return PostDetailByIdScreen(postId: postId);
             },
-          )
+          ),
         ],
       ),
     ],
@@ -397,12 +394,14 @@ String? studentRoutesRedirect(BuildContext context, GoRouterState state) {
 }
 
 Future<String?> roleBasedRedirect(
-    BuildContext context, GoRouterState state) async {
+  BuildContext context,
+  GoRouterState state,
+) async {
   final firebaseUser = di.injector.get<FirebaseService>().auth.currentUser;
 
   final authProvider = context.read<AuthProvider>();
-  final internetConnectivityService =
-      di.injector.get<InternetConnectivityService>();
+  final internetConnectivityService = di.injector
+      .get<InternetConnectivityService>();
 
   if (!await internetConnectivityService.checkConnectivity()) {
     return '/offline-library';

@@ -62,11 +62,7 @@ class _DetailBlogStudentScreenState extends State<DetailBlogStudentScreen> {
             ),
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
-                padding: const EdgeInsets.only(
-                  left: 16,
-                  right: 16,
-                  bottom: 16,
-                ),
+                padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
                 alignment: Alignment.bottomLeft,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,

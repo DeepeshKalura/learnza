@@ -26,10 +26,7 @@ class _CourseBookListScreenState extends State<CourseBookListScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context
           .read<CourseBookLibaryStateProvider>()
-          .getBooksWithSpecificCourseAndYear(
-            widget.course.id,
-            widget.year,
-          );
+          .getBooksWithSpecificCourseAndYear(widget.course.id, widget.year);
     });
   }
 

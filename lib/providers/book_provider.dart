@@ -12,9 +12,7 @@ import 'auth_provider.dart';
 class BookProvider extends ChangeNotifier {
   final FirebaseService firebaseService;
 
-  BookProvider({
-    required this.firebaseService,
-  });
+  BookProvider({required this.firebaseService});
 
   var loodingBook = false;
   List<BooksModel> books = [];
@@ -84,12 +82,14 @@ class BookProvider extends ChangeNotifier {
       // a new composite index (owner deploy step, out of slice).
       // NOTE: no callers exist in lib/ today; the live course-books UI
       // uses the model-layer provider instead.
-      final query =
-          snapShot.where('courseId', isEqualTo: user.courseId).limit(40);
+      final query = snapShot
+          .where('courseId', isEqualTo: user.courseId)
+          .limit(40);
 
       final snapshot = await query.get();
-      books =
-          snapshot.docs.map((doc) => BooksModel.fromJson(doc.data())).toList();
+      books = snapshot.docs
+          .map((doc) => BooksModel.fromJson(doc.data()))
+          .toList();
       notifyListeners();
     } catch (e, s) {
       developer.log(e.toString());
@@ -98,8 +98,10 @@ class BookProvider extends ChangeNotifier {
     }
   }
 
-  Stream<List<BooksModel>> getBooksWithPagination(
-      {required int limit, DocumentSnapshot? startAfter}) async* {
+  Stream<List<BooksModel>> getBooksWithPagination({
+    required int limit,
+    DocumentSnapshot? startAfter,
+  }) async* {
     try {
       Query query = firebaseService.database.collection("books").limit(limit);
 
@@ -115,8 +117,10 @@ class BookProvider extends ChangeNotifier {
           //   developer.log(doc.data().toString());
           // }
           books = snapshot.docs
-              .map((doc) =>
-                  BooksModel.fromJson(doc.data() as Map<String, dynamic>))
+              .map(
+                (doc) =>
+                    BooksModel.fromJson(doc.data() as Map<String, dynamic>),
+              )
               .toList();
         } else {
           books = [];
@@ -125,16 +129,21 @@ class BookProvider extends ChangeNotifier {
         yield books;
       }
     } catch (e, s) {
-      developer.log('Error fetching books with pagination',
-          error: e, stackTrace: s);
+      developer.log(
+        'Error fetching books with pagination',
+        error: e,
+        stackTrace: s,
+      );
       yield [];
     }
   }
 
   // No live callers (live book search uses the Cloud Callable); limit
   // param (default 40, matching library caps) bounds the read.
-  Future<List<BooksModel>> searchBooks(String searchQuery,
-      {int limit = 40}) async {
+  Future<List<BooksModel>> searchBooks(
+    String searchQuery, {
+    int limit = 40,
+  }) async {
     final List<BooksModel> searchResults = [];
 
     try {
@@ -142,14 +151,16 @@ class BookProvider extends ChangeNotifier {
       final queryLower = searchQuery.toLowerCase();
 
       // Use Firestore's "startAt" and "endAt" for prefix-based search
-      QuerySnapshot<Map<String, dynamic>> booksSnapshot = await FirebaseFirestore
-          .instance
+      QuerySnapshot<Map<String, dynamic>>
+      booksSnapshot = await FirebaseFirestore.instance
           .collection('books')
           .orderBy(
-              'bookTitleLower') // Ensure a lowercase version of the title exists in the database
+            'bookTitleLower',
+          ) // Ensure a lowercase version of the title exists in the database
           .startAt([queryLower])
-          .endAt(
-              ['$queryLower\uf8ff']) // Matches anything starting with the query
+          .endAt([
+            '$queryLower\uf8ff',
+          ]) // Matches anything starting with the query
           .limit(limit)
           .get();
 
@@ -167,7 +178,10 @@ class BookProvider extends ChangeNotifier {
   }
 
   Future<void> addBookToLernzaLibary(
-      BooksModel book, File bookFile, File pictureFile) async {
+    BooksModel book,
+    File bookFile,
+    File pictureFile,
+  ) async {
     try {
       final uploadTasks = await Future.wait([
         firebaseService.storage.ref('books/${book.id}.pdf').putFile(bookFile),

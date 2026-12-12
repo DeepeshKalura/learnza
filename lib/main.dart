@@ -39,8 +39,11 @@ import 'utils/theme.dart';
 
 Future<void> main() async {
   FlutterError.onError = (FlutterErrorDetails details) {
-    log.e("Caught FlutterError",
-        error: details.exception, stackTrace: details.stack);
+    log.e(
+      "Caught FlutterError",
+      error: details.exception,
+      stackTrace: details.stack,
+    );
     Sentry.captureException(details.exception, stackTrace: details.stack);
   };
 
@@ -58,66 +61,71 @@ Future<void> main() async {
     runApp(const _StartupErrorApp());
   }
 
-  runZonedGuarded(() async {
-    try {
-      log.i("--- Application Starting ---");
-      WidgetsFlutterBinding.ensureInitialized();
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
+  runZonedGuarded(
+    () async {
+      try {
+        log.i("--- Application Starting ---");
+        WidgetsFlutterBinding.ensureInitialized();
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
+        log.i("Firebase Initialized.");
+
+        await SystemChrome.setPreferredOrientations([
+          DeviceOrientation.portraitUp,
+          DeviceOrientation.portraitDown,
+        ]);
+
+        await di.init();
+        log.i("Dependency Injector Initialized.");
+        await di.injector.get<AppConfig>().setup();
+        log.i("AppConfig Setup Complete.");
+
+        // Initialize notification service
+        await di.injector.get<NotificationService>().initialize();
+        log.i("NotificationService Initialized.");
+
+        await SentryFlutter.init(
+          (options) {
+            options.dsn = di.injector.get<AppConfig>().sentryDnsUrl;
+            // 100% capture in debug (dev device); 10% in release so prod
+            // event volume/cost drops ~90%. Profiles only attach to
+            // sampled transactions. PII stays off explicitly (SDK default)
+            // so user/IP/device data is not shipped to a third party.
+            options.tracesSampleRate = kReleaseMode ? 0.1 : 1.0;
+            // sentry_flutter still marks profilesSampleRate experimental;
+            // suppression is scoped to this line (SDK v10 removing the
+            // member will fail loudly at compile, which is desired).
+            // ignore: experimental_member_use
+            options.profilesSampleRate = kReleaseMode ? 0.1 : 1.0;
+            options.sendDefaultPii = false;
+          },
+          appRunner: () {
+            startupAppStarted = true;
+            runApp(SentryWidget(child: const MyApp()));
+          },
+        );
+        log.i("Sentry Initialized. Running app.");
+      } catch (e, stackTrace) {
+        log.f(
+          "FATAL: Error during app initialization",
+          error: e,
+          stackTrace: stackTrace,
+        );
+        Sentry.captureException(e, stackTrace: stackTrace);
+        runStartupFallback();
+      }
+    },
+    (error, stackTrace) {
+      log.f(
+        "FATAL: Uncaught error in zoned guard",
+        error: error,
+        stackTrace: stackTrace,
       );
-      log.i("Firebase Initialized.");
-
-      await SystemChrome.setPreferredOrientations([
-        DeviceOrientation.portraitUp,
-        DeviceOrientation.portraitDown,
-      ]);
-
-      await di.init();
-      log.i("Dependency Injector Initialized.");
-      await di.injector.get<AppConfig>().setup();
-      log.i("AppConfig Setup Complete.");
-
-      // Initialize notification service
-      await di.injector.get<NotificationService>().initialize();
-      log.i("NotificationService Initialized.");
-
-      await SentryFlutter.init(
-        (options) {
-          options.dsn = di.injector.get<AppConfig>().sentryDnsUrl;
-          // 100% capture in debug (dev device); 10% in release so prod
-          // event volume/cost drops ~90%. Profiles only attach to
-          // sampled transactions. PII stays off explicitly (SDK default)
-          // so user/IP/device data is not shipped to a third party.
-          options.tracesSampleRate = kReleaseMode ? 0.1 : 1.0;
-          // sentry_flutter still marks profilesSampleRate experimental;
-          // suppression is scoped to this line (SDK v10 removing the
-          // member will fail loudly at compile, which is desired).
-          // ignore: experimental_member_use
-          options.profilesSampleRate = kReleaseMode ? 0.1 : 1.0;
-          options.sendDefaultPii = false;
-        },
-        appRunner: () {
-          startupAppStarted = true;
-          runApp(
-            SentryWidget(
-              child: const MyApp(),
-            ),
-          );
-        },
-      );
-      log.i("Sentry Initialized. Running app.");
-    } catch (e, stackTrace) {
-      log.f("FATAL: Error during app initialization",
-          error: e, stackTrace: stackTrace);
-      Sentry.captureException(e, stackTrace: stackTrace);
+      Sentry.captureException(error, stackTrace: stackTrace);
       runStartupFallback();
-    }
-  }, (error, stackTrace) {
-    log.f("FATAL: Uncaught error in zoned guard",
-        error: error, stackTrace: stackTrace);
-    Sentry.captureException(error, stackTrace: stackTrace);
-    runStartupFallback();
-  });
+    },
+  );
 }
 
 /// Bare error screen shown when app initialization fails before the
@@ -239,9 +247,7 @@ class MyApp extends StatelessWidget {
               if (!userPreferenceProvider.isInitialized) {
                 return const MaterialApp(
                   home: Scaffold(
-                    body: Center(
-                      child: CircularProgressIndicator(),
-                    ),
+                    body: Center(child: CircularProgressIndicator()),
                   ),
                 );
               }
@@ -252,9 +258,7 @@ class MyApp extends StatelessWidget {
               return BetterFeedback(
                 child: ShadApp.router(
                   debugShowCheckedModeBanner: false,
-                  locale: Locale(
-                    userPreferenceProvider.currentLanguage,
-                  ),
+                  locale: Locale(userPreferenceProvider.currentLanguage),
                   localizationsDelegates: const [
                     AppLocalizations.delegate,
                     GlobalMaterialLocalizations.delegate,

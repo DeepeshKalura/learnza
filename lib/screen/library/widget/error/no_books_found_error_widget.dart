@@ -26,18 +26,12 @@ class _NoBooksFoundErrorWidgetState extends State<NoBooksFoundErrorWidget>
     _bookRotation = Tween<double>(
       begin: -0.1,
       end: 0.1,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
     _searchScale = Tween<double>(
       begin: 1.0,
       end: 1.2,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -60,26 +54,17 @@ class _NoBooksFoundErrorWidgetState extends State<NoBooksFoundErrorWidget>
               // Animated search icon
               ScaleTransition(
                 scale: _searchScale,
-                child: const Icon(
-                  LucideIcons.search,
-                  size: 150,
-                ),
+                child: const Icon(LucideIcons.search, size: 150),
               ),
               // Animated book icon
               RotationTransition(
                 turns: _bookRotation,
-                child: const Icon(
-                  LucideIcons.bookX,
-                  size: 64,
-                ),
+                child: const Icon(LucideIcons.bookX, size: 64),
               ),
             ],
           ),
           const SizedBox(height: 24),
-          Text(
-            '404',
-            style: theme.textTheme.h3,
-          ),
+          Text('404', style: theme.textTheme.h3),
           const SizedBox(height: 16),
           Text(
             'No books found in the library',

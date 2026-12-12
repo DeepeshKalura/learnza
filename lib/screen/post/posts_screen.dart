@@ -30,9 +30,7 @@ class _PostStudentScreenState extends State<PostStudentScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      drawer: const DrawerWidget(
-        currentIndex: 0,
-      ),
+      drawer: const DrawerWidget(currentIndex: 0),
       body: NestedScrollView(
         headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
           return <Widget>[

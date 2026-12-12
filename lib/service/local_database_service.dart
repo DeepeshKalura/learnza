@@ -63,8 +63,9 @@ class LocalDatabaseService {
       },
       onUpgrade: (Database db, int oldVersion, int newVersion) async {
         // This runs for EXISTING users who update the app
-        developer
-            .log('Upgrading database from version $oldVersion to $newVersion');
+        developer.log(
+          'Upgrading database from version $oldVersion to $newVersion',
+        );
         if (oldVersion < 2) {
           // Tables that didn't exist in version 1
           await db.execute(RawSQLQueryUtils.createUserPreferenceSqlQuery);
@@ -130,10 +131,12 @@ class LocalDatabaseService {
       'bookUrl': book.bookUrl,
       'thumbnail': book.thumbnail,
       'language': book.language,
-      'author':
-          book.author?.join(','), // Serialize list to comma-separated string
-      'categories':
-          book.categories.join(','), // Serialize list to comma-separated string
+      'author': book.author?.join(
+        ',',
+      ), // Serialize list to comma-separated string
+      'categories': book.categories.join(
+        ',',
+      ), // Serialize list to comma-separated string
       'publisher': book.publisher,
       'isActive': book.isActive ? 1 : 0, // Convert bool to int
       'createdAt': book.createdAt.toIso8601String(),
@@ -141,8 +144,9 @@ class LocalDatabaseService {
       'publishedAt': book.publishedAt?.toIso8601String(),
       'founded': book.founded ? 1 : 0, // Convert bool to int
       'editor': book.editor,
-      'moreImageUrl': book.moreImageUrl
-          .join(','), // Serialize list to comma-separated string
+      'moreImageUrl': book.moreImageUrl.join(
+        ',',
+      ), // Serialize list to comma-separated string
     };
   }
 
@@ -178,11 +182,7 @@ class LocalDatabaseService {
   Future<void> delete(String id) async {
     try {
       final dbInstance = await instance.database;
-      await dbInstance.delete(
-        tableName,
-        where: 'id = ?',
-        whereArgs: [id],
-      );
+      await dbInstance.delete(tableName, where: 'id = ?', whereArgs: [id]);
     } catch (e, s) {
       developer.log('Error deleting book: $e', error: e, stackTrace: s);
       rethrow;
@@ -217,17 +217,16 @@ class LocalDatabaseService {
   Future<void> insertBookPosition(String fileName, String position) async {
     try {
       final dbInstance = await instance.database;
-      await dbInstance.insert(
-        'bookposition',
-        {
-          'fileName': fileName,
-          'position': position,
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await dbInstance.insert('bookposition', {
+        'fileName': fileName,
+        'position': position,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
     } catch (e, s) {
-      developer.log('Error inserting book position: $e',
-          error: e, stackTrace: s);
+      developer.log(
+        'Error inserting book position: $e',
+        error: e,
+        stackTrace: s,
+      );
       rethrow;
     }
   }
@@ -237,10 +236,7 @@ class LocalDatabaseService {
       final dbInstance = await instance.database;
       await dbInstance.update(
         'bookposition',
-        {
-          'fileName': fileName,
-          'position': position,
-        },
+        {'fileName': fileName, 'position': position},
         where: 'fileName = ?',
         whereArgs: [fileName],
       );
@@ -268,7 +264,7 @@ class LocalDatabaseService {
     }
   }
 
-//? I think i can userPreference this can also do this job super easily
+  //? I think i can userPreference this can also do this job super easily
 
   Future<void> initializePreferences() async {
     try {
@@ -276,20 +272,18 @@ class LocalDatabaseService {
 
       // Check if we have a preferences row
       final List<Map<String, dynamic>> exists = await dbInstance.query(
-          userpreferenceTableName,
-          where: 'id = ?',
-          whereArgs: [defaultId]);
+        userpreferenceTableName,
+        where: 'id = ?',
+        whereArgs: [defaultId],
+      );
 
       // If no preferences exist, insert default values
       if (exists.isEmpty) {
-        await dbInstance.insert(
-          userpreferenceTableName,
-          {
-            'id': defaultId,
-            'darkMode': 0,
-            'language': 'en',
-          },
-        );
+        await dbInstance.insert(userpreferenceTableName, {
+          'id': defaultId,
+          'darkMode': 0,
+          'language': 'en',
+        });
       }
     } catch (e) {
       developer.log('Error initializing preferences: $e');

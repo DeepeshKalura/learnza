@@ -14,11 +14,7 @@ class AttachmentPreviewScreen extends StatefulWidget {
   final File file;
   final ReplyReference? replyTo;
 
-  const AttachmentPreviewScreen({
-    super.key,
-    required this.file,
-    this.replyTo,
-  });
+  const AttachmentPreviewScreen({super.key, required this.file, this.replyTo});
 
   @override
   State<AttachmentPreviewScreen> createState() =>
@@ -111,9 +107,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen> {
                     child: ShadInput(
                       controller: _captionController,
                       placeholder: const Text('Add a caption...'),
-                      decoration: const ShadDecoration(
-                        border: ShadBorder(),
-                      ),
+                      decoration: const ShadDecoration(border: ShadBorder()),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -136,7 +130,7 @@ class _AttachmentPreviewScreenState extends State<AttachmentPreviewScreen> {
                   ),
                 ],
               ),
-            )
+            ),
           ],
         ),
       ),

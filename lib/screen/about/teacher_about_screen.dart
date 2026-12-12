@@ -20,18 +20,13 @@ class _TeacherAboutScreenState extends State<TeacherAboutScreen> {
       "Susmita Khatiwada": "9842366065",
       "Hem Prakash Adhikari": "9862185006",
     },
-    "Education": {
-      "Madab Neupane": "984259499",
-      "Gobinda Khadka": "9841880969",
-    },
+    "Education": {"Madab Neupane": "984259499", "Gobinda Khadka": "9841880969"},
     "Engineering": {
       "Kedar Koirala": "9842097935",
       "Nabin Pokhrel": "9852035877",
       "Dipak Bhujel": "9852052575",
     },
-    "HP": {
-      "Naresh Mandal": "9842378435",
-    },
+    "HP": {"Naresh Mandal": "9842378435"},
     "Nepali": {
       "Iswar Gautam": "9842082649",
       "Bisnu Kumari Bhujel": "9842508166",
@@ -45,7 +40,7 @@ class _TeacherAboutScreenState extends State<TeacherAboutScreen> {
     "Administration": {
       "Nagendra Basnet (Chief of Campus)": "9842145705",
       "Harka B. Shrestha (Assistant Campus)": "9840847056",
-    }
+    },
   };
 
   @override
@@ -71,16 +66,18 @@ class _TeacherAboutScreenState extends State<TeacherAboutScreen> {
           // Department Sections
           ...facultyData.entries
               .where((entry) => entry.key != 'Administration')
-              .map((department) => Column(
-                    children: [
-                      _buildDepartmentCard(
-                        theme: theme,
-                        departmentName: department.key,
-                        facultyMembers: department.value,
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                  )),
+              .map(
+                (department) => Column(
+                  children: [
+                    _buildDepartmentCard(
+                      theme: theme,
+                      departmentName: department.key,
+                      facultyMembers: department.value,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
+              ),
         ],
       ),
     );
@@ -128,10 +125,7 @@ class _TeacherAboutScreenState extends State<TeacherAboutScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Nagendra Basnet',
-                style: theme.textTheme.h4,
-              ),
+              Text('Nagendra Basnet', style: theme.textTheme.h4),
               const SizedBox(height: 4),
               Text(
                 'Chief of Campus',
@@ -140,10 +134,7 @@ class _TeacherAboutScreenState extends State<TeacherAboutScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                'Contact: 9842145705',
-                style: theme.textTheme.p,
-              ),
+              Text('Contact: 9842145705', style: theme.textTheme.p),
             ],
           ),
         ),
@@ -153,18 +144,9 @@ class _TeacherAboutScreenState extends State<TeacherAboutScreen> {
 
   Widget _buildAssistantProfile(ShadThemeData theme) {
     return ListTile(
-      leading: const CircleAvatar(
-        child: Icon(
-          Icons.person,
-        ),
-      ),
-      title: Text(
-        'Harka B. Shrestha',
-        style: theme.textTheme.p,
-      ),
-      subtitle: const Text(
-        'Assistant Campus • 9840847056',
-      ),
+      leading: const CircleAvatar(child: Icon(Icons.person)),
+      title: Text('Harka B. Shrestha', style: theme.textTheme.p),
+      subtitle: const Text('Assistant Campus • 9840847056'),
       contentPadding: EdgeInsets.zero,
     );
   }
@@ -189,11 +171,7 @@ class _TeacherAboutScreenState extends State<TeacherAboutScreen> {
             const SizedBox(height: 16),
             ...facultyMembers.entries.map(
               (faculty) => ListTile(
-                leading: CircleAvatar(
-                  child: Text(
-                    faculty.key.substring(0, 1),
-                  ),
-                ),
+                leading: CircleAvatar(child: Text(faculty.key.substring(0, 1))),
                 title: Text(faculty.key, style: theme.textTheme.p),
                 subtitle: Text(faculty.value ?? 'No contact available'),
                 contentPadding: EdgeInsets.zero,

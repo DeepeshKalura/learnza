@@ -38,9 +38,7 @@ class _AdminScreenState extends State<AdminScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      drawer: const DrawerWidget(
-        currentIndex: 0,
-      ),
+      drawer: const DrawerWidget(currentIndex: 0),
       body: NestedScrollView(
         headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
           return <Widget>[
@@ -70,14 +68,10 @@ class _AdminScreenState extends State<AdminScreen> {
         body: Consumer<AdminStateProvider>(
           builder: (context, stateProvider, child) {
             if (stateProvider.isLoading == true) {
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
+              return const Center(child: CircularProgressIndicator());
             }
             if (stateProvider.user.isEmpty) {
-              return const Center(
-                child: Text("No user found"),
-              );
+              return const Center(child: Text("No user found"));
             }
             return ListView.builder(
               itemCount: stateProvider.user.length,
@@ -88,9 +82,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   onTap: () {
                     context.pushNamed(
                       AppUrls.userProfileScreen,
-                      extra: {
-                        'user': usersModel,
-                      },
+                      extra: {'user': usersModel},
                     );
                   },
                 );

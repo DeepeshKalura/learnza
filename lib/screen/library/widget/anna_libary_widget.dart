@@ -22,9 +22,9 @@ class _AnnaArchiveBookWidgetState extends State<AnnaArchiveBookWidget> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (context.read<LibaryStudentStateProvider>().annaArchiveBooks.isEmpty) {
-        context
-            .read<LibaryStudentStateProvider>()
-            .fetchAnnaArchiveBooks(searchQuery: "Bussiness");
+        context.read<LibaryStudentStateProvider>().fetchAnnaArchiveBooks(
+          searchQuery: "Bussiness",
+        );
       }
     });
   }

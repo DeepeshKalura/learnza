@@ -12,13 +12,14 @@ class FileService {
   static const int maxFileSizeBytes = maxFileSizeMB * 1024 * 1024;
 
   FileService({required FirebaseService firebaseService})
-      : _firebaseService = firebaseService;
+    : _firebaseService = firebaseService;
 
   Future<String> uploadFile(File file, String basePath) async {
     final int fileSize = await file.length();
     if (fileSize > maxFileSizeBytes) {
       throw FileSizeLimitExceededException(
-          'File exceeds the $maxFileSizeMB MB limit.');
+        'File exceeds the $maxFileSizeMB MB limit.',
+      );
     }
 
     try {

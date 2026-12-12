@@ -105,7 +105,9 @@ class LibaryStudentStateProvider extends ChangeNotifier {
 
   // Search method
   Future<List<BooksModel>> search(
-      String searchQuery, BuildContext context) async {
+    String searchQuery,
+    BuildContext context,
+  ) async {
     developer.log("Search query: $searchQuery");
     List<BooksModel> books = [];
     searched = true;
@@ -120,8 +122,8 @@ class LibaryStudentStateProvider extends ChangeNotifier {
       // Search in Anna library
       developer.log("Searching in Anna Library");
       books = await di.injector<AnnasArchieveService>().searchBooks(
-            searchQuery: searchQuery,
-          );
+        searchQuery: searchQuery,
+      );
       // } else {
       // Search in offline library
       developer.log("Searching in Offline Library");

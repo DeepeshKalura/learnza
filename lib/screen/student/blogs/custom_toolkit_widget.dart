@@ -52,10 +52,9 @@ class _CustomQuillToolbarState extends State<CustomQuillToolbar> {
     // attributes is Map<String, Attribute>: key must be attribute.key.
     // Passing the Attribute object always returned false (wrong-type
     // key), so formatting buttons never showed their active state.
-    return widget.controller
-        .getSelectionStyle()
-        .attributes
-        .containsKey(attribute.key);
+    return widget.controller.getSelectionStyle().attributes.containsKey(
+      attribute.key,
+    );
   }
 
   @override
@@ -72,10 +71,7 @@ class _CustomQuillToolbarState extends State<CustomQuillToolbar> {
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
         border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).dividerColor,
-            width: 1,
-          ),
+          bottom: BorderSide(color: Theme.of(context).dividerColor, width: 1),
         ),
       ),
       child: SingleChildScrollView(
@@ -83,7 +79,9 @@ class _CustomQuillToolbarState extends State<CustomQuillToolbar> {
         child: Row(
           children: [
             _buildHistoryButtons(
-                effectivePrimaryColor, effectiveSecondaryColor),
+              effectivePrimaryColor,
+              effectiveSecondaryColor,
+            ),
             _buildDivider(),
             _buildFormattingButtons(
               effectivePrimaryColor,
@@ -109,10 +107,7 @@ class _CustomQuillToolbarState extends State<CustomQuillToolbar> {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: SizedBox(
         height: widget.toolbarHeight * 0.7,
-        child: const VerticalDivider(
-          width: 1,
-          thickness: 1,
-        ),
+        child: const VerticalDivider(width: 1, thickness: 1),
       ),
     );
   }

@@ -37,5 +37,7 @@ Future<void> main() async {
   }
 
   stdout.writeln('✅ Pre-commit hook installed (core.hooksPath=.githooks).');
-  stdout.writeln('ℹ️ Old untracked .git/hooks/pre-commit (if any) is now bypassed.');
+  stdout.writeln(
+    'ℹ️ Old untracked .git/hooks/pre-commit (if any) is now bypassed.',
+  );
 }

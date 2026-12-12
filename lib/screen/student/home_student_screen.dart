@@ -54,10 +54,7 @@ class _HomeStudentScreenState extends State<HomeStudentScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         return Scaffold(
-          body: IndexedStack(
-            index: _currentIndex,
-            children: _screens,
-          ),
+          body: IndexedStack(index: _currentIndex, children: _screens),
           bottomNavigationBar: isWeb
               ? null
               : BottomNavigationBar(
@@ -67,28 +64,20 @@ class _HomeStudentScreenState extends State<HomeStudentScreen> {
                   unselectedItemColor: hintColor,
                   items: [
                     const BottomNavigationBarItem(
-                      icon: Icon(
-                        Icons.home_filled,
-                      ),
+                      icon: Icon(Icons.home_filled),
                       label: 'Home',
                     ),
                     if (authProvider.user?.role == UserRole.admin)
                       const BottomNavigationBarItem(
-                        icon: Icon(
-                          Icons.admin_panel_settings_outlined,
-                        ),
+                        icon: Icon(Icons.admin_panel_settings_outlined),
                         label: 'Admin',
                       ),
                     const BottomNavigationBarItem(
-                      icon: Icon(
-                        Icons.library_books,
-                      ),
+                      icon: Icon(Icons.library_books),
                       label: 'Library',
                     ),
                     const BottomNavigationBarItem(
-                      icon: Icon(
-                        Icons.message,
-                      ),
+                      icon: Icon(Icons.message),
                       label: 'Messanger',
                     ),
                   ],

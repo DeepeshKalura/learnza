@@ -30,8 +30,9 @@ class _EditPostScreenState extends State<EditPostScreen> {
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.post?.title ?? '');
-    _contentController =
-        TextEditingController(text: widget.post?.content ?? '');
+    _contentController = TextEditingController(
+      text: widget.post?.content ?? '',
+    );
   }
 
   @override
@@ -86,9 +87,9 @@ class _EditPostScreenState extends State<EditPostScreen> {
         // createPost now fails loudly (e.g. missing metrics doc);
         // surface it and stay on screen instead of popping/unhandled.
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to save post: $e')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Failed to save post: $e')));
         }
         return;
       }
@@ -134,8 +135,9 @@ class _EditPostScreenState extends State<EditPostScreen> {
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation(Colors.white)),
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation(Colors.white),
+                        ),
                       )
                     // --- CHANGE 6: Make the button text dynamic.
                     : Text(isEditMode ? 'Save Changes' : 'Create Post'),
@@ -152,26 +154,35 @@ class _EditPostScreenState extends State<EditPostScreen> {
     if (_removeThumbnail) {
       currentImage = const SizedBox.shrink();
     } else if (_newThumbnail != null) {
-      currentImage =
-          Image.file(File(_newThumbnail!.path), height: 150, fit: BoxFit.cover);
+      currentImage = Image.file(
+        File(_newThumbnail!.path),
+        height: 150,
+        fit: BoxFit.cover,
+      );
     }
     // --- CHANGE 7: Use null-aware operator to safely access thumbnailUrl.
     else if (widget.post?.thumbnailUrl != null) {
-      currentImage = Image.network(widget.post!.thumbnailUrl!,
-          height: 150, fit: BoxFit.cover);
+      currentImage = Image.network(
+        widget.post!.thumbnailUrl!,
+        height: 150,
+        fit: BoxFit.cover,
+      );
     } else {
       currentImage = const SizedBox.shrink();
     }
 
     // --- CHANGE 8: Simplify logic for button visibility and text.
-    final bool hasImage = (_newThumbnail != null ||
+    final bool hasImage =
+        (_newThumbnail != null ||
         (widget.post?.thumbnailUrl != null && !_removeThumbnail));
 
     return Column(
       children: [
         if (hasImage)
           ClipRRect(
-              borderRadius: BorderRadius.circular(8), child: currentImage),
+            borderRadius: BorderRadius.circular(8),
+            child: currentImage,
+          ),
         if (hasImage) const SizedBox(height: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -184,8 +195,10 @@ class _EditPostScreenState extends State<EditPostScreen> {
             if (hasImage)
               TextButton.icon(
                 icon: const Icon(Icons.delete, color: Colors.red),
-                label: const Text('Remove Image',
-                    style: TextStyle(color: Colors.red)),
+                label: const Text(
+                  'Remove Image',
+                  style: TextStyle(color: Colors.red),
+                ),
                 onPressed: _onRemoveImage,
               ),
           ],

@@ -31,10 +31,7 @@ class _PasswordInputState extends State<PasswordInput> {
           secondaryBorder: ShadBorder.none,
           secondaryFocusedBorder: ShadBorder.none,
         ),
-        icon: Icon(
-          obscure ? LucideIcons.eyeOff : LucideIcons.eye,
-          size: 16,
-        ),
+        icon: Icon(obscure ? LucideIcons.eyeOff : LucideIcons.eye, size: 16),
         onPressed: () {
           setState(() => obscure = !obscure);
         },

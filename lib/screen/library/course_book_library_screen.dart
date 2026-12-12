@@ -80,9 +80,9 @@ class _CourseBookLibraryScreenState extends State<CourseBookLibraryScreen> {
                       if (course.description != null)
                         Icon(
                           LucideIcons.info,
-                          color: ShadTheme.of(context)
-                              .colorScheme
-                              .accentForeground,
+                          color: ShadTheme.of(
+                            context,
+                          ).colorScheme.accentForeground,
                         ),
                     ],
                   ),
@@ -105,10 +105,7 @@ class _CourseBookLibraryScreenState extends State<CourseBookLibraryScreen> {
                         onPressed: () {
                           context.pushNamed(
                             AppUrls.courseBookListScreen,
-                            extra: {
-                              'course': course,
-                              'year': yearIndex + 1,
-                            },
+                            extra: {'course': course, 'year': yearIndex + 1},
                           );
                         },
                       ),

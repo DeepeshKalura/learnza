@@ -8,8 +8,10 @@ class UsersProvider {
 
   UsersProvider({required this.firebaseService});
 
-  Future<List<UsersModel>> searchUsersByName(String query,
-      {int limit = 20}) async {
+  Future<List<UsersModel>> searchUsersByName(
+    String query, {
+    int limit = 20,
+  }) async {
     if (query.isEmpty) return [];
 
     log.i("Searching for users with query: '$query'");
@@ -68,8 +70,10 @@ class UsersProvider {
   /// message_provider). Null when the doc does not exist; errors throw.
   /// Used by the messenger route fetch-by-id fallback.
   Future<UsersModel?> getUserById(String userId) async {
-    final doc =
-        await firebaseService.database.collection('users').doc(userId).get();
+    final doc = await firebaseService.database
+        .collection('users')
+        .doc(userId)
+        .get();
     if (!doc.exists || doc.data() == null) return null;
     return UsersModel.fromJson(doc.data()!);
   }

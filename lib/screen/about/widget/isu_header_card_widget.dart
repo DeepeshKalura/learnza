@@ -14,10 +14,9 @@ class ISUHeaderCardWidget extends StatelessWidget {
           children: [
             Text(
               'Independent Students\' Union (ISU)',
-              style: ShadTheme.of(context)
-                  .textTheme
-                  .h3
-                  .copyWith(fontWeight: FontWeight.bold),
+              style: ShadTheme.of(
+                context,
+              ).textTheme.h3.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             Text(
@@ -38,9 +37,8 @@ class ISUHeaderCardWidget extends StatelessWidget {
                     'Shree Shadananda Multiple Campus, Koshi Province, Dingla, Bhojpur',
                     maxLines: 2,
                     style: ShadTheme.of(context).textTheme.small.copyWith(
-                          color:
-                              ShadTheme.of(context).colorScheme.mutedForeground,
-                        ),
+                      color: ShadTheme.of(context).colorScheme.mutedForeground,
+                    ),
                   ),
                 ),
               ],

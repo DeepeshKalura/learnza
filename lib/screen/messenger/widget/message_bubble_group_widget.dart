@@ -24,8 +24,9 @@ class MessageBubbleGroupWidget extends StatelessWidget {
     return Align(
       alignment: isCurrentUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        constraints:
-            BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.75,
+        ),
         margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
         padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
@@ -49,10 +50,7 @@ class MessageBubbleGroupWidget extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(8, 8, 8, 2),
                 child: Text(
                   message.content,
-                  style: const TextStyle(
-                    color: Colors.black87,
-                    fontSize: 16,
-                  ),
+                  style: const TextStyle(color: Colors.black87, fontSize: 16),
                 ),
               ),
             Padding(
@@ -63,10 +61,7 @@ class MessageBubbleGroupWidget extends StatelessWidget {
                 children: [
                   Text(
                     _formatTimestamp(message.timestamp),
-                    style: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
                   ),
                   const SizedBox(width: 4),
                   if (isCurrentUser) buildMessageStatusIcon(message.status),
@@ -128,8 +123,10 @@ class MessageBubbleGroupWidget extends StatelessWidget {
             ),
           ),
           IconButton(
-            icon: Icon(Icons.download_for_offline_outlined,
-                color: Colors.blueGrey[800]),
+            icon: Icon(
+              Icons.download_for_offline_outlined,
+              color: Colors.blueGrey[800],
+            ),
             onPressed: () async {
               if (message.attachments.isNotEmpty) {
                 final url = Uri.parse(message.attachments.first);
@@ -138,7 +135,7 @@ class MessageBubbleGroupWidget extends StatelessWidget {
                 }
               }
             },
-          )
+          ),
         ],
       ),
     );
@@ -157,7 +154,9 @@ class MessageBubbleGroupWidget extends StatelessWidget {
           Text(
             reply.senderId, // You might want to resolve this to a name
             style: const TextStyle(
-                fontWeight: FontWeight.bold, color: Colors.blue),
+              fontWeight: FontWeight.bold,
+              color: Colors.blue,
+            ),
           ),
           const SizedBox(height: 2),
           Text(

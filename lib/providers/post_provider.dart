@@ -40,8 +40,9 @@ class PostProvider extends ChangeNotifier {
 
       // --- CHANGE 3: USE the passed-in thumbnail parameter.
       if (thumbnail != null) {
-        final storageRef = firebaseService.storage
-            .ref('users/posts/$authorId/${thumbnail.name}');
+        final storageRef = firebaseService.storage.ref(
+          'users/posts/$authorId/${thumbnail.name}',
+        );
 
         if (kIsWeb) {
           Uint8List imageData = await thumbnail.readAsBytes();
@@ -63,43 +64,42 @@ class PostProvider extends ChangeNotifier {
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
         authorId: authorId,
-        engagementMetrics:
-            const PostEngagementMetrics(likes: [], totalComments: 0),
+        engagementMetrics: const PostEngagementMetrics(
+          likes: [],
+          totalComments: 0,
+        ),
       );
 
-      final postDocRef =
-          firebaseService.database.collection('posts').doc(newPost.id);
+      final postDocRef = firebaseService.database
+          .collection('posts')
+          .doc(newPost.id);
 
       final globalPostMertricsDocRef = firebaseService.database
           .collection('global-post-metrics')
           .doc("LwOyb4Ffxn9Kj1122mqg");
 
       await firebaseService.database
-          .runTransaction(
-            (transaction) async {
-              final postData = newPost.toJson();
-              postData['engagementMetrics'] =
-                  newPost.engagementMetrics.toJson();
+          .runTransaction((transaction) async {
+            final postData = newPost.toJson();
+            postData['engagementMetrics'] = newPost.engagementMetrics.toJson();
 
-              final metricsSnapshot =
-                  await transaction.get(globalPostMertricsDocRef);
+            final metricsSnapshot = await transaction.get(
+              globalPostMertricsDocRef,
+            );
 
-              if (metricsSnapshot.exists) {
-                transaction.set(postDocRef, postData);
-                transaction.update(globalPostMertricsDocRef, {
-                  'totalPosts': FieldValue.increment(1),
-                  'activePosts': FieldValue.increment(1),
-                });
-              } else {
-                // Abort loudly instead of committing nothing while the
-                // caller still sees success (post silently never created).
-                throw StateError('Global post metrics document not found');
-              }
-            },
-          )
-          .then(
-            (value) => developer.log('Transaction completed'),
-          )
+            if (metricsSnapshot.exists) {
+              transaction.set(postDocRef, postData);
+              transaction.update(globalPostMertricsDocRef, {
+                'totalPosts': FieldValue.increment(1),
+                'activePosts': FieldValue.increment(1),
+              });
+            } else {
+              // Abort loudly instead of committing nothing while the
+              // caller still sees success (post silently never created).
+              throw StateError('Global post metrics document not found');
+            }
+          })
+          .then((value) => developer.log('Transaction completed'))
           .catchError((error) {
             developer.log('Transaction failed: $error');
             throw error;
@@ -118,8 +118,11 @@ class PostProvider extends ChangeNotifier {
   /// model, so no full post-doc read is needed before the update.
   /// (Sole caller: card_post_student_widget, which computes isLiked
   /// for the heart icon from the same model.)
-  Future<void> toggleLike(String postId, String userId,
-      {required bool isCurrentlyLiked}) async {
+  Future<void> toggleLike(
+    String postId,
+    String userId, {
+    required bool isCurrentlyLiked,
+  }) async {
     final postRef = firebaseService.database.collection('posts').doc(postId);
     try {
       await postRef.update({
@@ -185,8 +188,9 @@ class PostProvider extends ChangeNotifier {
       throw StateError('Cannot upload post image: not signed in');
     }
     final authorId = user.uid;
-    final storageRef =
-        firebaseService.storage.ref('users/posts/$authorId/${image.name}');
+    final storageRef = firebaseService.storage.ref(
+      'users/posts/$authorId/${image.name}',
+    );
     File file = File(image.path);
     final snapShot = await storageRef.putFile(file);
     return await snapShot.ref.getDownloadURL();
@@ -194,8 +198,10 @@ class PostProvider extends ChangeNotifier {
 
   Future<void> deletePost(String postId) async {
     try {
-      final postDoc =
-          await firebaseService.database.collection('posts').doc(postId).get();
+      final postDoc = await firebaseService.database
+          .collection('posts')
+          .doc(postId)
+          .get();
       if (!postDoc.exists) return;
 
       final post = PostsModel.fromJson(postDoc.data()!);
@@ -208,8 +214,9 @@ class PostProvider extends ChangeNotifier {
       }
 
       await firebaseService.database.runTransaction((transaction) async {
-        final postRef =
-            firebaseService.database.collection('posts').doc(postId);
+        final postRef = firebaseService.database
+            .collection('posts')
+            .doc(postId);
         final globalMetricsRef = firebaseService.database
             .collection('global-post-metrics')
             .doc("LwOyb4Ffxn9Kj1122mqg");
@@ -227,59 +234,61 @@ class PostProvider extends ChangeNotifier {
   }
 
   Stream<Map<PostsModel, UsersModel>> getPostsAndUsersWithPagination(
-      int limit) {
+    int limit,
+  ) {
     return firebaseService.database
         .collection('posts')
         .orderBy('createdAt', descending: true)
         .limit(limit)
         .snapshots()
         .asyncMap((snapshot) async {
-      if (snapshot.docs.isEmpty) {
-        return <PostsModel, UsersModel>{};
-      }
+          if (snapshot.docs.isEmpty) {
+            return <PostsModel, UsersModel>{};
+          }
 
-      final posts =
-          snapshot.docs.map((doc) => PostsModel.fromJson(doc.data())).toList();
-      final userIds = posts.map((post) => post.authorId).toSet().toList();
+          final posts = snapshot.docs
+              .map((doc) => PostsModel.fromJson(doc.data()))
+              .toList();
+          final userIds = posts.map((post) => post.authorId).toSet().toList();
 
-      if (userIds.isEmpty) {
-        return <PostsModel, UsersModel>{};
-      }
+          if (userIds.isEmpty) {
+            return <PostsModel, UsersModel>{};
+          }
 
-      final usersSnapshot = await firebaseService.database
-          .collection('users')
-          .where('uid', whereIn: userIds)
-          .get();
+          final usersSnapshot = await firebaseService.database
+              .collection('users')
+              .where('uid', whereIn: userIds)
+              .get();
 
-      // Key by both doc id and the uid FIELD (query filters on uid;
-      // server writers set doc-id == uid today, but keying only by
-      // doc.id made any drift silently drop posts).
-      final usersMap = <String, UsersModel>{};
-      for (var doc in usersSnapshot.docs) {
-        final user = UsersModel.fromJson(doc.data());
-        usersMap[doc.id] = user;
-        usersMap[user.uid] = user;
-      }
+          // Key by both doc id and the uid FIELD (query filters on uid;
+          // server writers set doc-id == uid today, but keying only by
+          // doc.id made any drift silently drop posts).
+          final usersMap = <String, UsersModel>{};
+          for (var doc in usersSnapshot.docs) {
+            final user = UsersModel.fromJson(doc.data());
+            usersMap[doc.id] = user;
+            usersMap[user.uid] = user;
+          }
 
-      final postsWithUsers = <PostsModel, UsersModel>{};
-      for (var post in posts) {
-        final author = usersMap[post.authorId];
-        if (author != null) {
-          postsWithUsers[post] = author;
-        } else {
-          // Keep the post visible with a placeholder author instead of
-          // silently vanishing from the feed (deleted/legacy authors).
-          developer.log('Warning: User not found for post ${post.id}');
-          postsWithUsers[post] = UsersModel(
-            role: UserRole.student,
-            uid: post.authorId,
-            email: '',
-            fullName: 'Unknown user',
-            createdAt: post.createdAt,
-          );
-        }
-      }
-      return postsWithUsers;
-    });
+          final postsWithUsers = <PostsModel, UsersModel>{};
+          for (var post in posts) {
+            final author = usersMap[post.authorId];
+            if (author != null) {
+              postsWithUsers[post] = author;
+            } else {
+              // Keep the post visible with a placeholder author instead of
+              // silently vanishing from the feed (deleted/legacy authors).
+              developer.log('Warning: User not found for post ${post.id}');
+              postsWithUsers[post] = UsersModel(
+                role: UserRole.student,
+                uid: post.authorId,
+                email: '',
+                fullName: 'Unknown user',
+                createdAt: post.createdAt,
+              );
+            }
+          }
+          return postsWithUsers;
+        });
   }
 }

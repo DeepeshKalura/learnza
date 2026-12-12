@@ -45,7 +45,9 @@ class CourseBookLibaryStateProvider extends ChangeNotifier {
   }
 
   Future<void> getBooksWithSpecificCourseAndYear(
-      String courseId, int year) async {
+    String courseId,
+    int year,
+  ) async {
     isLoadingBooks = true;
     notifyListeners();
 
@@ -55,8 +57,11 @@ class CourseBookLibaryStateProvider extends ChangeNotifier {
           .get<BooksProvider>()
           .getBooksFromTheLernzaLibary(courseId, year);
     } catch (e, s) {
-      developer.log('getBooksWithSpecificCourseAndYear',
-          error: e, stackTrace: s);
+      developer.log(
+        'getBooksWithSpecificCourseAndYear',
+        error: e,
+        stackTrace: s,
+      );
       rethrow;
     } finally {
       isLoadingBooks = false;

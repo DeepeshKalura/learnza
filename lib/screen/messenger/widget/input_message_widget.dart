@@ -54,10 +54,7 @@ class InputMessageWidgetState extends State<InputMessageWidget> {
         builder: (_, scrollController) {
           return ChangeNotifierProvider.value(
             value: chatProvider,
-            child: AttachmentPreviewScreen(
-              file: file,
-              replyTo: _currentReply,
-            ),
+            child: AttachmentPreviewScreen(file: file, replyTo: _currentReply),
           );
         },
       ),
@@ -148,8 +145,9 @@ class InputMessageWidgetState extends State<InputMessageWidget> {
                 ),
                 const SizedBox(width: 6),
                 GestureDetector(
-                  onTap:
-                      (_isComposing && !_isSending) ? _sendTextMessage : null,
+                  onTap: (_isComposing && !_isSending)
+                      ? _sendTextMessage
+                      : null,
                   child: CircleAvatar(
                     child: _isSending
                         ? const SizedBox(

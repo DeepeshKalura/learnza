@@ -12,8 +12,10 @@ class PostProvider {
   /// and also return null. Used by the /student/post/:postId route.
   Future<PostsModel?> getPostById(String postId) async {
     try {
-      final doc =
-          await firebaseService.database.collection('posts').doc(postId).get();
+      final doc = await firebaseService.database
+          .collection('posts')
+          .doc(postId)
+          .get();
       if (!doc.exists || doc.data() == null) return null;
       return PostsModel.fromJson(doc.data()!);
     } catch (e, s) {

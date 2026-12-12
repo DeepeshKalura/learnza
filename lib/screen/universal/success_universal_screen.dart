@@ -9,15 +9,11 @@ class UniversalAlert {
       ShadToast(
         title: Text(
           title,
-          style: TextStyle(
-            color: ShadTheme.of(context).colorScheme.background,
-          ),
+          style: TextStyle(color: ShadTheme.of(context).colorScheme.background),
         ),
         description: Text(
           message,
-          style: TextStyle(
-            color: ShadTheme.of(context).colorScheme.background,
-          ),
+          style: TextStyle(color: ShadTheme.of(context).colorScheme.background),
         ),
         backgroundColor: successColor,
       ),
@@ -31,9 +27,7 @@ class UniversalAlert {
         description: Text(e),
         action: ShadButton.destructive(
           decoration: ShadDecoration(
-            border: ShadBorder.all(
-              color: Theme.of(context).colorScheme.error,
-            ),
+            border: ShadBorder.all(color: Theme.of(context).colorScheme.error),
           ),
           onPressed: () => ShadToaster.of(context).hide(),
           child: const Text('Try again'),
