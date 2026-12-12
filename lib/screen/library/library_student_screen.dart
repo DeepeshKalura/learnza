@@ -78,6 +78,7 @@ class _LibraryStudentScreenState extends State<LibraryStudentScreen>
                 Consumer<LibaryStudentStateProvider>(
                   builder: (context, value, child) {
                     return IconButton(
+                      tooltip: value.isSearch ? 'Close search' : 'Search',
                       icon: Icon(
                         value.isSearch ? Icons.close : Icons.search,
                       ),
@@ -134,6 +135,7 @@ class _LibraryStudentScreenState extends State<LibraryStudentScreen>
                 ),
               ),
               IconButton(
+                tooltip: 'Search',
                 icon: const Icon(LucideIcons.send),
                 onPressed: () async {
                   if (_searchController.text.isNotEmpty) {
