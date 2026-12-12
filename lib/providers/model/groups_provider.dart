@@ -98,6 +98,16 @@ class GroupsProvider {
     }
   }
 
+  /// Single group by document id (mirrors the documentId batch fetch
+  /// in message_provider). Null when missing; errors throw. Used by
+  /// the messenger route fetch-by-id fallback.
+  Future<GroupsModel?> getGroupById(String groupId) async {
+    final doc =
+        await firebaseService.database.collection('groups').doc(groupId).get();
+    if (!doc.exists || doc.data() == null) return null;
+    return GroupsModel.fromJson(doc.data()!);
+  }
+
   Future<void> deleteGroups({required String id}) async {
     try {
       await firebaseService.database.collection("groups").doc(id).delete();

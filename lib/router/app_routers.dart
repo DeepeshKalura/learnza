@@ -347,20 +347,21 @@ class AppRouters {
             name: AppUrls.messageConsumerScreen,
             builder: (context, state) {
               final conversationId = state.pathParameters['conversationId']!;
-              final extraData = state.extra as Map<String, dynamic>;
-              final isGroup = extraData['isGroup'] as bool;
-              final userOrGroupData =
-                  extraData['data']; // The UsersModel or GroupsModel
-
-              // We pass the full data object to avoid an extra fetch on the chat screen
-              final MessengerInterface interface =
-                  MessengerInterface(userOrGroupData);
-
-              return ConsumerMessengerScreen(
-                conversationId: conversationId,
-                isGroup: isGroup,
-                interface: interface,
-              );
+              // Extra-less entry (refresh/deep-link/restore): fall back
+              // to fetch-by-id in the screen instead of crashing here.
+              // Extra-present path is unchanged (full object passed to
+              // avoid an extra fetch, isGroup derived from its type).
+              final extra = state.extra;
+              final data = extra is Map ? extra['data'] : null;
+              if (data is UsersModel || data is GroupsModel) {
+                final interface = MessengerInterface(data);
+                return ConsumerMessengerScreen(
+                  conversationId: conversationId,
+                  isGroup: interface.isGroup,
+                  interface: interface,
+                );
+              }
+              return ConsumerMessengerScreen(conversationId: conversationId);
             },
           )
         ],

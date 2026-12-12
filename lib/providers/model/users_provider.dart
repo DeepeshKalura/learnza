@@ -64,6 +64,16 @@ class UsersProvider {
     }
   }
 
+  /// Single user by document id (mirrors the documentId batch fetch in
+  /// message_provider). Null when the doc does not exist; errors throw.
+  /// Used by the messenger route fetch-by-id fallback.
+  Future<UsersModel?> getUserById(String userId) async {
+    final doc =
+        await firebaseService.database.collection('users').doc(userId).get();
+    if (!doc.exists || doc.data() == null) return null;
+    return UsersModel.fromJson(doc.data()!);
+  }
+
   Future<UsersModel> getUser() async {
     try {
       if (firebaseService.auth.currentUser == null) {
