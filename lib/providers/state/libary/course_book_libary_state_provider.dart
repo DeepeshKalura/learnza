@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:learnza/locator/injector.dart' as di;
 
 import '../../../model/books/books_model.dart';
@@ -36,7 +38,9 @@ class CourseBookLibaryStateProvider extends ChangeNotifier {
       _courses = course;
       _courseId = user.courseId;
     } catch (e, s) {
-      // TODO: Add Sentry here
+      // Swallowed error (no rethrow): capture here or it is invisible -
+      // the zone guard only sees unhandled errors.
+      unawaited(Sentry.captureException(e, stackTrace: s));
       developer.log('setCourses', error: e, stackTrace: s);
     } finally {
       isLoadingCourses = false;
