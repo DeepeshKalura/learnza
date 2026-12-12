@@ -205,7 +205,11 @@ class PostProvider extends ChangeNotifier {
   }
 
   Future<String> _uploadImage(XFile image) async {
-    final authorId = firebaseService.auth.currentUser!.uid;
+    final user = firebaseService.auth.currentUser;
+    if (user == null) {
+      throw StateError('Cannot upload post image: not signed in');
+    }
+    final authorId = user.uid;
     final storageRef =
         firebaseService.storage.ref('users/posts/$authorId/${image.name}');
     File file = File(image.path);
