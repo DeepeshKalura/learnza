@@ -219,10 +219,22 @@ class AppRouters {
             path: "/groups-detail",
             name: AppUrls.groupDetailStudentScreen,
             builder: (context, state) {
-              var args = state.extra! as Map<String, GroupsModel>;
-              return GroupDetailsScreen(
-                group: args['group'] as GroupsModel,
-              );
+              final extra = state.extra;
+              final group = extra is Map ? extra['group'] : null;
+              if (group is! GroupsModel) {
+                return const Scaffold(
+                  body: Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text(
+                        'This group is no longer available. Open it from your groups or messages.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                );
+              }
+              return GroupDetailsScreen(group: group);
             },
           ),
           GoRoute(
