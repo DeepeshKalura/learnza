@@ -94,9 +94,10 @@ class CourseProvider extends ChangeNotifier {
     }
   }
 
-  // Search courses
+  // Search courses. No callers in lib/ today; limit param (default 50)
+  // bounds the read for any future UI - raising it is a caller decision.
   Future<List<CoursesModel>> searchCourses(String query,
-      {String? departmentId}) async {
+      {String? departmentId, int limit = 50}) async {
     try {
       Query queryRef = firebaseService.database
           .collection("courses")
@@ -108,7 +109,7 @@ class CourseProvider extends ChangeNotifier {
         queryRef = queryRef.where('departmentId', isEqualTo: departmentId);
       }
 
-      final querySnapshot = await queryRef.get();
+      final querySnapshot = await queryRef.limit(limit).get();
 
       return querySnapshot.docs
           .map((doc) =>

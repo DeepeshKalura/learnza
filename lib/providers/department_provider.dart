@@ -176,13 +176,16 @@ class DepartmentProvider extends ChangeNotifier {
     }
   }
 
-  Future<List<DepartmentsModel>> searchDepartmentsByName(String query) async {
+  // No callers in lib/ today; limit param (default 50) bounds the read.
+  Future<List<DepartmentsModel>> searchDepartmentsByName(String query,
+      {int limit = 50}) async {
     try {
       // Perform case-insensitive search on department name
       final querySnapshot = await firebaseService.database
           .collection("departments")
           .where('name', isGreaterThanOrEqualTo: query)
           .where('name', isLessThanOrEqualTo: '$query\uf8ff')
+          .limit(limit)
           .get();
 
       return querySnapshot.docs
