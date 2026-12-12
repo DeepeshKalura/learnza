@@ -148,7 +148,9 @@ class AuthProvider extends ChangeNotifier {
   String _generateRandomPassword() {
     const chars =
         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#\$%&*";
-    Random random = Random();
+    // CSPRNG: this generates real login credentials, so dart:math
+    // Random() (predictable) must not be used here.
+    Random random = Random.secure();
     return List.generate(12, (index) => chars[random.nextInt(chars.length)])
         .join();
   }
