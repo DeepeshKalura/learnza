@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 import '../../../model/app_enums.dart';
 import '../../../model/users/users_model.dart';
+import '../../../providers/auth_provider.dart';
+import '../../../router/app_urls.dart';
+import '../../../utils/logger.dart';
 import '../../../utils/resource_util.dart';
 import '../../common/widget/custom_image_widget.dart';
 
@@ -13,6 +18,14 @@ class UserProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Own block state comes from AuthProvider (my doc), never from the
+    // peer snapshot in `user` (its blockedUsers is the PEER's list).
+    final authUser = context.watch<AuthProvider>().user;
+    final isSelf = authUser != null && authUser.uid == user.uid;
+    final currentlyBlocked =
+        authUser?.blockedUsers.contains(user.uid) ?? false;
+    var blockToggleInFlight = false;
+
     return Scaffold(
       appBar: AppBar(title: const Text('User Profile'), actions: const []),
       body: SingleChildScrollView(
@@ -210,45 +223,68 @@ class UserProfileScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
 
-            // TODO: Action Buttons
-            // Padding(
-            //   padding: const EdgeInsets.symmetric(horizontal: 16),
-            //   child: Row(
-            //     children: [
-            //       Expanded(
-            //         child: ElevatedButton.icon(
-            //           onPressed: () {
-            //             // Implementation for message function
-            //           },
-            //           icon: const Icon(Icons.message),
-            //           label: const Text('Message'),
-            //           style: ElevatedButton.styleFrom(
-            //             padding: const EdgeInsets.symmetric(vertical: 12),
-            //           ),
-            //         ),
-            //       ),
-            //       const SizedBox(width: 12),
-            //       Expanded(
-            //         child: OutlinedButton.icon(
-            //           onPressed: () {
-            //             // Implementation for block/unblock function
-            //           },
-            //           icon: Icon(
-            //             user.blockedUsers.isNotEmpty
-            //                 ? Icons.person_add
-            //                 : Icons.block,
-            //           ),
-            //           label: Text(
-            //             user.blockedUsers.isNotEmpty ? 'Unblock' : 'Block',
-            //           ),
-            //           style: OutlinedButton.styleFrom(
-            //             padding: const EdgeInsets.symmetric(vertical: 12),
-            //           ),
-            //         ),
-            //       ),
-            //     ],
-            //   ),
-            // ),
+            if (!isSelf && authUser != null) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          // No extra: chat screen fetch-by-id fallback
+                          // resolves a fresh header (batch 13).
+                          context.pushNamed(
+                            AppUrls.messageConsumerScreen,
+                            pathParameters: {'conversationId': user.uid},
+                          );
+                        },
+                        icon: const Icon(Icons.message),
+                        label: const Text('Message'),
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          if (blockToggleInFlight) return;
+                          blockToggleInFlight = true;
+                          // Capture before await: context may not survive it.
+                          final messenger = ScaffoldMessenger.of(context);
+                          final authProvider = context.read<AuthProvider>();
+                          try {
+                            await authProvider.setUserBlocked(
+                              user.uid,
+                              blocked: !currentlyBlocked,
+                            );
+                          } catch (e) {
+                            blockToggleInFlight = false;
+                            log.e('Block toggle failed', error: e);
+                            if (!context.mounted) return;
+                            messenger.showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                    'Failed to update block. Please try again.'),
+                              ),
+                            );
+                            return;
+                          }
+                          blockToggleInFlight = false;
+                        },
+                        icon: Icon(
+                            currentlyBlocked ? Icons.person_add : Icons.block),
+                        label: Text(currentlyBlocked ? 'Unblock' : 'Block'),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 24),
           ],
         ),
