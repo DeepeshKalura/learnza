@@ -115,11 +115,23 @@ class AppRouters {
         path: "/anna-web-view",
         name: AppUrls.annaWebViewScreen,
         builder: (context, state) {
-          var queryParams = state.extra as Map<String, dynamic>;
-          return AnnaWebViewScreen(
-            url: queryParams['url'] as String,
-            book: queryParams['book'] as BooksModel,
-          );
+          final extra = state.extra;
+          final url = extra is Map ? extra['url'] : null;
+          final book = extra is Map ? extra['book'] : null;
+          if (url is! String || book is! BooksModel) {
+            return const Scaffold(
+              body: Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text(
+                    'This book is no longer available. Open it from the Library.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            );
+          }
+          return AnnaWebViewScreen(url: url, book: book);
         },
       ),
 
@@ -151,11 +163,23 @@ class AppRouters {
         path: "/download-page",
         name: AppUrls.downloadBookScreen,
         builder: (context, state) {
-          var queryParams = state.extra as Map<String, dynamic>;
-          return BookDownloadScreen(
-            bookUrl: queryParams['bookUrl'] as String,
-            booksModel: queryParams['book'] as BooksModel,
-          );
+          final extra = state.extra;
+          final bookUrl = extra is Map ? extra['bookUrl'] : null;
+          final book = extra is Map ? extra['book'] : null;
+          if (bookUrl is! String || book is! BooksModel) {
+            return const Scaffold(
+              body: Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text(
+                    'This book is no longer available. Open it from the Library.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            );
+          }
+          return BookDownloadScreen(bookUrl: bookUrl, booksModel: book);
         },
       ),
 
