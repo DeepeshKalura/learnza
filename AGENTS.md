@@ -14,8 +14,8 @@ messenger, calendar, departments) backed by Firebase.
 
 | Surface | Stack | Where |
 |---|---|---|
-| App | Flutter / Dart 3 (`flutter: ^3.5.3` SDK constraint in `pubspec.yaml`) | `lib/` |
-| Backend data | Cloud Firestore + Realtime Database + Auth + Storage + FCM + App Check | `lib/service/`, `firestore.rules`, `storage.rules` |
+| App | Flutter / Dart 3 (`sdk: ^3.9.0` Dart constraint in `pubspec.yaml`) | `lib/` |
+| Backend data | Cloud Firestore + Realtime Database + Auth + Storage + FCM | `lib/service/`, `firestore.rules`, `storage.rules` |
 | Cloud Functions | Python | `functions/` |
 | Scrapers / cron / TU university ingestion | Python | `backend/` |
 | Releases | semantic-release | `.releaserc.json`, `CHANGELOG.md` |
