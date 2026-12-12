@@ -67,6 +67,10 @@ class GroupsProvider {
                   'role': member.role.name, // Custom serialization for enum
                 })
             .toList(),
+        // Denormalized uid list for future member-scoped rules
+        // (request.auth.uid in resource.data.memberIds). Prep only:
+        // no rules change yet; backfill script fills existing groups.
+        'memberIds': groupsModel.members.map((member) => member.id).toList(),
         'createdAt': groupsModel.createdAt.toIso8601String(),
         'updatedAt': groupsModel.updatedAt.toIso8601String(),
         'privacy': groupsModel.privacy.name, // Custom serialization for enum
@@ -92,6 +96,7 @@ class GroupsProvider {
           .update({
         ...groupsModel.toJson(),
         'nameLower': groupsModel.nameLower,
+        'memberIds': groupsModel.members.map((member) => member.id).toList(),
       });
     } catch (e, s) {
       developer.log('Error updating groups', error: e, stackTrace: s);
