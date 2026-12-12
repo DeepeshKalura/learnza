@@ -127,6 +127,9 @@ class _ConsumerMessengerScreenState extends State<ConsumerMessengerScreen> {
         // Use a Consumer to get the context that has the ChatStateProvider.
         body: Consumer<ChatStateProvider>(
           builder: (context, chatProvider, _) {
+            // Rebuild on own-user changes (e.g. blockedUsers flip after
+            // setUserBlocked) so the input gate below re-evaluates.
+            context.watch<AuthProvider>();
             return Column(
               children: [
                 _buildCustomAppBar(context, interface),
@@ -246,8 +249,11 @@ class _ConsumerMessengerScreenState extends State<ConsumerMessengerScreen> {
       context: context,
       builder: (context) {
         final authProvider = Provider.of<AuthProvider>(context, listen: false);
-        final currentUserId = authProvider.user?.uid ?? '';
-        final bool isBlocked = interface.isUserBlocked(currentUserId);
+        // MY block list (peer id), not peer-blocked-me: the old
+        // interface.isUserBlocked(myUid) checked the peer's doc.
+        final bool isBlocked =
+            authProvider.user?.blockedUsers.contains(interface.id) ?? false;
+        var inFlight = false;
 
         return SafeArea(
           child: Column(
@@ -267,8 +273,31 @@ class _ConsumerMessengerScreenState extends State<ConsumerMessengerScreen> {
               ListTile(
                 leading: Icon(isBlocked ? Icons.person_add : Icons.block),
                 title: Text(isBlocked ? 'Unblock User' : 'Block User'),
-                onTap: () {
-                  // TODO: Implement block/unblock functionality
+                onTap: () async {
+                  if (inFlight) return;
+                  inFlight = true;
+                  // Capture before await/pop: sheet context dies on pop.
+                  final messenger = ScaffoldMessenger.of(context);
+                  try {
+                    await authProvider.setUserBlocked(
+                      interface.id,
+                      blocked: !isBlocked,
+                    );
+                  } catch (e) {
+                    log.e('Block toggle failed', error: e);
+                    if (!context.mounted) return;
+                    context.pop();
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content:
+                            Text('Failed to update block. Please try again.'),
+                      ),
+                    );
+                    return;
+                  }
+                  // If the sheet was dismissed during the await, popping
+                  // here would pop the chat screen itself.
+                  if (!context.mounted) return;
                   context.pop();
                 },
               ),
@@ -323,9 +352,14 @@ class _ConsumerMessengerScreenState extends State<ConsumerMessengerScreen> {
     BuildContext context,
     MessengerInterface interface,
   ) {
-    final currentUserId = context.read<AuthProvider>().user?.uid ?? "";
+    final authUser = context.read<AuthProvider>().user;
+    final currentUserId = authUser?.uid ?? "";
 
-    if (!interface.isGroup && interface.isUserBlocked(currentUserId)) {
+    final iBlockedPeer = !interface.isGroup &&
+        (authUser?.blockedUsers.contains(interface.id) ?? false);
+    final peerBlockedMe =
+        !interface.isGroup && interface.hasBlockedUser(currentUserId);
+    if (iBlockedPeer || peerBlockedMe) {
       return Container(
         padding: const EdgeInsets.all(16),
         color: Colors.grey[200],
