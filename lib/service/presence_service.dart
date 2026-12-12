@@ -23,79 +23,102 @@ class PresenceService with WidgetsBindingObserver {
   /// Initialize presence tracking for a user
   void initialize(String userId) {
     _userId = userId;
+    _isOnline = false;
+    // Dedupe: initialize() may run again on re-login; registering the
+    // same observer twice would double-fire lifecycle callbacks.
+    WidgetsBinding.instance.removeObserver(this);
     WidgetsBinding.instance.addObserver(this);
 
     // Set up onDisconnect BEFORE setting online status
-    final presenceRef = _database.ref('$_presencePath/$userId');
-    presenceRef.onDisconnect().set({
-      'isOnline': false,
-      'lastSeen': ServerValue.timestamp,
-    });
+    unawaited(_armOnDisconnect(userId));
 
     // Set initial online status
-    _setOnline();
+    unawaited(_setOnline());
 
     log.i('PresenceService initialized for user: $userId (RTDB-based)');
+  }
+
+  Future<void> _armOnDisconnect(String userId) async {
+    try {
+      await _database.ref('$_presencePath/$userId').onDisconnect().set({
+        'isOnline': false,
+        'lastSeen': ServerValue.timestamp,
+      });
+    } catch (e, s) {
+      log.e('Failed to arm presence onDisconnect', error: e, stackTrace: s);
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
       case AppLifecycleState.resumed:
-        _setOnline();
+        unawaited(_setOnline());
         break;
       case AppLifecycleState.inactive:
       case AppLifecycleState.paused:
       case AppLifecycleState.detached:
       case AppLifecycleState.hidden:
-        _setOffline();
+        unawaited(_setOffline());
         break;
     }
   }
 
-  void _setOnline() {
+  Future<void> _setOnline() async {
     if (_isOnline || _userId == null) return;
-    _isOnline = true;
-
-    _database.ref('$_presencePath/$_userId').set({
-      'isOnline': true,
-      'lastSeen': ServerValue.timestamp,
-    });
-
-    log.d('Presence: User $_userId is now Online');
+    final uid = _userId!;
+    try {
+      await _database.ref('$_presencePath/$uid').set({
+        'isOnline': true,
+        'lastSeen': ServerValue.timestamp,
+      });
+      // Only mark online on success (and only if still signed in as
+      // the same user): a failed write must not wedge _isOnline=true
+      // and suppress every retry.
+      if (_userId == uid) _isOnline = true;
+      log.d('Presence: User $uid is now Online');
+    } catch (e, s) {
+      log.e('Failed to set presence online', error: e, stackTrace: s);
+    }
   }
 
-  void _setOffline() {
+  Future<void> _setOffline() async {
     if (!_isOnline || _userId == null) return;
-    _isOnline = false;
-
-    _database.ref('$_presencePath/$_userId').set({
-      'isOnline': false,
-      'lastSeen': ServerValue.timestamp,
-    });
-
-    log.d('Presence: User $_userId is now Offline');
+    final uid = _userId!;
+    try {
+      await _database.ref('$_presencePath/$uid').set({
+        'isOnline': false,
+        'lastSeen': ServerValue.timestamp,
+      });
+      if (_userId == uid) _isOnline = false;
+      log.d('Presence: User $uid is now Offline');
+    } catch (e, s) {
+      log.e('Failed to set presence offline', error: e, stackTrace: s);
+    }
   }
 
   /// Call when user logs out to cleanup and set offline
   Future<void> signOut() async {
-    _isOnline = false;
-
-    if (_userId != null) {
-      try {
-        await _database.ref('$_presencePath/$_userId').set({
-          'isOnline': false,
-          'lastSeen': ServerValue.timestamp,
-        });
-        // Clear onDisconnect when manually signing out
-        await _database.ref('$_presencePath/$_userId').onDisconnect().cancel();
-        log.i('Presence set to offline on signOut (RTDB)');
-      } catch (e) {
-        log.e('Failed to update presence on signOut', error: e);
-      }
-    }
-
+    // Null FIRST and detaching the observer: previously _userId was
+    // cleared only after the awaits, so a lifecycle `resumed` during
+    // signOut could set the departing user back online.
+    final uid = _userId;
     _userId = null;
+    _isOnline = false;
+    WidgetsBinding.instance.removeObserver(this);
+
+    if (uid == null) return;
+    try {
+      await _database.ref('$_presencePath/$uid').set({
+        'isOnline': false,
+        'lastSeen': ServerValue.timestamp,
+      });
+      // Clear onDisconnect when manually signing out
+      await _database.ref('$_presencePath/$uid').onDisconnect().cancel();
+      log.i('Presence set to offline on signOut (RTDB)');
+    } catch (e, s) {
+      log.e('Failed to update presence on signOut', error: e, stackTrace: s);
+    }
   }
 
   /// Dispose resources
