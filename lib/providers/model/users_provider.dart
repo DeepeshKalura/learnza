@@ -35,7 +35,11 @@ class UsersProvider {
     return user.role;
   }
 
-  Future<List<UsersModel>> getAllUser() async {
+  /// [limit] defaults to 300 (unchanged behaviour): the admin list
+  /// renders the full result with no paging, so the cap is a silent
+  /// truncation past 300 users - pagination UI is the honest fix when
+  /// counts approach that (see PR needs-human-review note).
+  Future<List<UsersModel>> getAllUser({int limit = 300}) async {
     try {
       if (firebaseService.auth.currentUser == null) {
         throw Exception('User not found');
@@ -44,7 +48,7 @@ class UsersProvider {
       final queryShort = await firebaseService.database
           .collection('users')
           .orderBy('createdAt', descending: true)
-          .limit(300)
+          .limit(limit)
           .get();
 
       if (queryShort.docs.isEmpty) {
