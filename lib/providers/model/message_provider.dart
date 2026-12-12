@@ -14,7 +14,6 @@ import '../../utils/logger.dart';
 
 class MessageProvider {
   final FirebaseService firebaseService;
-  DocumentSnapshot? _lastDocument;
 
   MessageProvider({required this.firebaseService});
 
@@ -32,7 +31,11 @@ class MessageProvider {
     final uid = firebaseService.auth.currentUser?.uid;
     if (uid == null) {
       log.w("getChatList called but user is not logged in.");
-      return (chats: <MessengerInterface>[], lastDocument: null, hasMore: false);
+      return (
+        chats: <MessengerInterface>[],
+        lastDocument: null,
+        hasMore: false
+      );
     }
 
     log.i("Fetching chat list page for user: $uid");
@@ -54,7 +57,11 @@ class MessageProvider {
 
     if (messengerSnap.docs.isEmpty) {
       log.i("User $uid has no active conversations.");
-      return (chats: <MessengerInterface>[], lastDocument: null, hasMore: false);
+      return (
+        chats: <MessengerInterface>[],
+        lastDocument: null,
+        hasMore: false
+      );
     }
     log.i("Found ${messengerSnap.docs.length} conversation entries.");
 
@@ -151,7 +158,6 @@ class MessageProvider {
         .limit(limit);
 
     return query.snapshots().map((snapshot) {
-      if (snapshot.docs.isNotEmpty) _lastDocument = snapshot.docs.last;
       return snapshot.docs
           .map((doc) => MessagesModel.fromJson(doc.data()))
           .toList();
@@ -171,7 +177,6 @@ class MessageProvider {
         .limit(limit);
 
     return query.snapshots().map((snapshot) {
-      if (snapshot.docs.isNotEmpty) _lastDocument = snapshot.docs.last;
       return snapshot.docs
           .map((doc) => MessagesModel.fromJson(doc.data()))
           .toList();
@@ -208,43 +213,6 @@ class MessageProvider {
         .map(
             (doc) => MessagesModel.fromJson(doc.data() as Map<String, dynamic>))
         .toList();
-  }
-
-  Future<void> _updateMessengerEntries(
-      String senderId, String receiverId) async {
-    final now = DateTime.now();
-
-    final senderMessengerEntry = MessengerModel(
-      id: receiverId, // The ID points to the other user
-      userId: receiverId,
-      lastseen: now,
-    );
-
-    final receiverMessengerEntry = MessengerModel(
-      id: senderId, // The ID points to the sender
-      userId: senderId,
-      lastseen: now,
-    );
-
-    final senderDocRef = firebaseService.database
-        .collection('users')
-        .doc(senderId)
-        .collection('messenger')
-        .doc(receiverId);
-
-    final receiverDocRef = firebaseService.database
-        .collection('users')
-        .doc(receiverId)
-        .collection('messenger')
-        .doc(senderId);
-
-    await firebaseService.database.runTransaction((transaction) async {
-      transaction.set(senderDocRef, senderMessengerEntry.toJson());
-      transaction.set(receiverDocRef, receiverMessengerEntry.toJson());
-    });
-
-    log.i(
-        "Created/updated messenger entries for both sender ($senderId) and receiver ($receiverId).");
   }
 
   Future<MessagesModel> sendPrivateMessage({
@@ -339,9 +307,5 @@ class MessageProvider {
         .set(message.toJson());
     log.i("Group message sent: ${message.id}");
     return message;
-  }
-
-  void resetPagination() {
-    _lastDocument = null;
   }
 }

@@ -91,9 +91,13 @@ class CardPostStudentWidget extends StatelessWidget {
   }
 
   Widget _buildPostCardTile(BuildContext context) {
-    final currentUser = context.watch<AuthProvider>().user;
-    final isAuthor = currentUser?.uid == post.authorId;
-    final isLiked = post.engagementMetrics.likes.contains(currentUser?.uid);
+    // Select only the uid: watch() rebuilt every visible card on ANY
+    // AuthProvider notify (loading toggles, profile updates). Likes
+    // refresh via the posts stream regardless of this subscription.
+    final currentUserUid =
+        context.select<AuthProvider, String?>((a) => a.user?.uid);
+    final isAuthor = currentUserUid == post.authorId;
+    final isLiked = post.engagementMetrics.likes.contains(currentUserUid);
 
     return ShadCard(
       border: const Border(
@@ -152,9 +156,9 @@ class CardPostStudentWidget extends StatelessWidget {
                         color: isLiked ? Colors.red : Colors.grey,
                       ),
                       onPressed: () {
-                        if (currentUser != null) {
+                        if (currentUserUid != null) {
                           context.read<PostProvider>().toggleLike(
-                              post.id, currentUser.uid,
+                              post.id, currentUserUid,
                               isCurrentlyLiked: isLiked);
                         }
                       },

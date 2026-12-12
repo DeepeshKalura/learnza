@@ -43,7 +43,6 @@ class ChatStateProvider extends ChangeNotifier {
   }
 
   void _fetchInitialMessages() {
-    _messageProvider.resetPagination();
     final stream = isGroupChat
         ? _messageProvider.getGroupMessagesStream(conversationId)
         : _messageProvider.getPrivateMessagesStream(conversationId);

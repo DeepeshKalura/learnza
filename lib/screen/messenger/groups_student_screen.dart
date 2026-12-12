@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:learnza/l10n/app_localizations.dart';
-import 'package:learnza/screen/universal/success_universal_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:uuid/uuid.dart';
@@ -207,7 +206,6 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
             const SizedBox(height: 10),
             _buildPrivacySection(),
             const SizedBox(height: 10),
-            // _buildCoverImageSection(),
           ],
         ),
       ),
@@ -684,110 +682,5 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
       case GroupPrivacy.restricted:
         return 'Only members can see posts, approval required to join';
     }
-  }
-
-  Widget _buildCoverImageSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Cover Image',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Consumer<GroupsStateProvider>(
-          builder: (context, groupsProvider, _) {
-            final coverImage = groupsProvider.groupCoverImage;
-
-            return Column(
-              children: [
-                if (coverImage != null) ...[
-                  Stack(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.file(
-                          File(coverImage.path),
-                          height: 200,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: GestureDetector(
-                          onTap: groupsProvider.removeCoverImage,
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black12,
-                                  blurRadius: 4,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.close,
-                              size: 20,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                ShadButton.outline(
-                  onPressed: () async {
-                    try {
-                      await groupsProvider.pickGroupCoverImage();
-                    } catch (e) {
-                      if (mounted) {
-                        UniversalAlert.commonErrorSheet(
-                          context,
-                          e.toString(),
-                        );
-                      }
-                    }
-                  },
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.image),
-                      const SizedBox(width: 8),
-                      Text(
-                        coverImage == null
-                            ? 'Select Cover Image'
-                            : 'Change Cover Image',
-                        style: ShadTheme.of(context).textTheme.p,
-                      ),
-                    ],
-                  ),
-                ),
-                if (coverImage == null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    'Recommended size: 1200x400px',
-                    style: ShadTheme.of(context).textTheme.small,
-                  ),
-                  Text(
-                    'Maximum size: 5MB',
-                    style: ShadTheme.of(context).textTheme.small,
-                  ),
-                ],
-              ],
-            );
-          },
-        ),
-      ],
-    );
   }
 }
