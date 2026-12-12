@@ -139,25 +139,19 @@ class PostProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> toggleLike(String postId, String userId) async {
+  /// [isCurrentlyLiked] comes from the caller's already-rendered post
+  /// model, so no full post-doc read is needed before the update.
+  /// (Sole caller: card_post_student_widget, which computes isLiked
+  /// for the heart icon from the same model.)
+  Future<void> toggleLike(String postId, String userId,
+      {required bool isCurrentlyLiked}) async {
     final postRef = firebaseService.database.collection('posts').doc(postId);
     try {
-      final doc = await postRef.get();
-      if (doc.exists) {
-        final post = PostsModel.fromJson(doc.data()!);
-        final likes = post.engagementMetrics.likes;
-        if (likes.contains(userId)) {
-          // Unlike
-          await postRef.update({
-            'engagementMetrics.likes': FieldValue.arrayRemove([userId])
-          });
-        } else {
-          // Like
-          await postRef.update({
-            'engagementMetrics.likes': FieldValue.arrayUnion([userId])
-          });
-        }
-      }
+      await postRef.update({
+        'engagementMetrics.likes': isCurrentlyLiked
+            ? FieldValue.arrayRemove([userId])
+            : FieldValue.arrayUnion([userId]),
+      });
     } catch (e) {
       developer.log('Error toggling like: $e');
       rethrow;

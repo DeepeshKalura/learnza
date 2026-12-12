@@ -153,9 +153,9 @@ class CardPostStudentWidget extends StatelessWidget {
                       ),
                       onPressed: () {
                         if (currentUser != null) {
-                          context
-                              .read<PostProvider>()
-                              .toggleLike(post.id, currentUser.uid);
+                          context.read<PostProvider>().toggleLike(
+                              post.id, currentUser.uid,
+                              isCurrentlyLiked: isLiked);
                         }
                       },
                     ),
