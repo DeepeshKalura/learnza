@@ -22,12 +22,38 @@ service cloud.firestore {
       return isAuthenticated() && getRole() == 'teacher';
     }
 
+    // Privileged user fields a client must never change on its own
+    // document: role gates isAdmin()/isTeacher() across this file, so
+    // letting any authenticated user set role='admin' on their own doc
+    // was a total privilege escalation. uid is the identity field other
+    // queries match on; isActive/banReason/bannedById are moderation
+    // fields with no legitimate client writer. Deny-list (not allowlist)
+    // via affectedKeys so future profile fields keep working, and
+    // unchanged values in a full-doc write don't count as changes.
+    function privilegedUserFields() {
+      return ['role', 'uid', 'isActive', 'banReason', 'bannedById'];
+    }
+
+    function hasNoPrivilegedChange() {
+      return !request.resource.data.diff(resource.data)
+          .affectedKeys().hasAny(privilegedUserFields());
+    }
+
     // --- USERS ---
     match /users/{userId} {
       // Admins and Teachers can see all users. Students can see other users (needed for messaging/search).
-      allow read: if isAuthenticated(); 
-      // Only the user or an admin can update profile data.
-      allow write: if isAdmin() || request.auth.uid == userId;
+      allow read: if isAuthenticated();
+      // Users are created server-side via Admin SDK (functions/main.py,
+      // backend/create_user.py), which bypasses rules; no client create
+      // path exists in the app. Owner: confirm no installed old client
+      // registers users via direct client set() before deploying - if
+      // one exists, use the fallback create clause in the PR notes.
+      allow create: if isAdmin();
+      // Owner can update own profile except privileged fields; admins
+      // keep full control (role assignment, moderation).
+      allow update: if isAdmin()
+          || (request.auth.uid == userId && hasNoPrivilegedChange());
+      allow delete: if isAdmin();
       
       match /messenger/{chatId} {
         // Users can only manage their own inbox

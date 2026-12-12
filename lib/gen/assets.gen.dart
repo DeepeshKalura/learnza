@@ -54,29 +54,29 @@ class $AssetsIconsGen {
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
-  /// File path: assets/images/default_post_image.png
+  /// File path: assets/images/default_post_image.webp
   AssetGenImage get defaultPostImage =>
-      const AssetGenImage('assets/images/default_post_image.png');
+      const AssetGenImage('assets/images/default_post_image.webp');
 
-  /// File path: assets/images/ig_campus_image.png
+  /// File path: assets/images/ig_campus_image.webp
   AssetGenImage get igCampusImage =>
-      const AssetGenImage('assets/images/ig_campus_image.png');
+      const AssetGenImage('assets/images/ig_campus_image.webp');
 
-  /// File path: assets/images/ig_nagendra_basnet.png
+  /// File path: assets/images/ig_nagendra_basnet.webp
   AssetGenImage get igNagendraBasnet =>
-      const AssetGenImage('assets/images/ig_nagendra_basnet.png');
+      const AssetGenImage('assets/images/ig_nagendra_basnet.webp');
 
-  /// File path: assets/images/ig_notebook_image.png
+  /// File path: assets/images/ig_notebook_image.webp
   AssetGenImage get igNotebookImage =>
-      const AssetGenImage('assets/images/ig_notebook_image.png');
+      const AssetGenImage('assets/images/ig_notebook_image.webp');
 
   /// File path: assets/images/ig_shadanda.png
   AssetGenImage get igShadanda =>
       const AssetGenImage('assets/images/ig_shadanda.png');
 
-  /// File path: assets/images/ig_student_council.png
+  /// File path: assets/images/ig_student_council.webp
   AssetGenImage get igStudentCouncil =>
-      const AssetGenImage('assets/images/ig_student_council.png');
+      const AssetGenImage('assets/images/ig_student_council.webp');
 
   /// List of all assets
   List<AssetGenImage> get values => [

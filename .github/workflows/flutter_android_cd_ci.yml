@@ -42,6 +42,14 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Analyze (errors only)
+        # Job is named "Run Tests & Analyze" but never analyzed. Errors
+        # fail the gate; warnings/infos are non-fatal until the current
+        # 35 pre-existing issues (0 errors, 9 warnings, 26 infos in lib/
+        # on Flutter 3.47.6) are burned down - then drop the --no-fatal-*
+        # flags in a follow-up.
+        run: flutter analyze --no-pub --no-fatal-warnings --no-fatal-infos lib
+
       - name: Run tests
         run: flutter test --coverage
 

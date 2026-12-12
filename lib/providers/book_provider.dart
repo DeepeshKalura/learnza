@@ -77,19 +77,20 @@ class BookProvider extends ChangeNotifier {
 
       final snapShot = firebaseService.database.collection('books');
 
-      final query = snapShot.where('courseId', isEqualTo: user.courseId);
+      // One-shot limited fetch (mirrors getBooksFromTheLernzaLibary's
+      // limit(40)). Previously this await-for'd an unbounded snapshots()
+      // stream: it never terminated, never notified listeners, and
+      // leaked one live listener per call. No orderBy: that would need
+      // a new composite index (owner deploy step, out of slice).
+      // NOTE: no callers exist in lib/ today; the live course-books UI
+      // uses the model-layer provider instead.
+      final query =
+          snapShot.where('courseId', isEqualTo: user.courseId).limit(40);
 
-      final snapshots = query.snapshots();
-
-      await for (final snapshot in snapshots) {
-        if (snapshot.docs.isNotEmpty) {
-          books = snapshot.docs
-              .map((doc) => BooksModel.fromJson(doc.data()))
-              .toList();
-        } else {
-          books = [];
-        }
-      }
+      final snapshot = await query.get();
+      books =
+          snapshot.docs.map((doc) => BooksModel.fromJson(doc.data())).toList();
+      notifyListeners();
     } catch (e, s) {
       developer.log(e.toString());
       developer.log(s.toString());
