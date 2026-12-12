@@ -53,7 +53,12 @@ class _GroupsStudentScreenState extends State<GroupsStudentScreen> {
   Future<void> _loadGroups() async {
     try {
       await _groupsProvider.getTheGroup();
+      if (!mounted) return;
+      // Clear a previous failure so retry success leaves the error
+      // widget (previously unreachable, now reachable via rethrow).
+      if (_error != null) setState(() => _error = null);
     } catch (e) {
+      if (!mounted) return;
       setState(() => _error = e.toString());
     }
   }
