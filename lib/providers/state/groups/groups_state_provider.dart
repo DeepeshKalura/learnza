@@ -76,8 +76,13 @@ class GroupsStateProvider extends ChangeNotifier {
       await getTheGroup();
     } catch (e, s) {
       developer.log(e.toString(), error: e, stackTrace: s);
+      // Rethrow: the screen must not show success / pop the dialog
+      // when creation actually failed.
+      rethrow;
+    } finally {
+      isLoading = false;
+      notifyListeners();
     }
-    notifyListeners();
   }
 
   Future<String> uploadGroupImage(XFile imageFile, String groupId) async {
