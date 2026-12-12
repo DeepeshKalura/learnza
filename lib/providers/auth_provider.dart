@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +40,42 @@ class AuthProvider extends ChangeNotifier {
     }
     _user = updatedUser;
     notifyListeners();
+  }
+
+  /// Blocks/unblocks [peerId] on the signed-in user's own document and
+  /// mirrors the change into the local [_user] only after the write
+  /// succeeds (no optimistic flip on offline/denied writes).
+  /// `blockedUsers` is not a privileged field under firestore.rules,
+  /// so the own-doc partial update is rules-legal. Idempotent:
+  /// already-in-desired-state returns without a write.
+  Future<void> setUserBlocked(String peerId, {required bool blocked}) async {
+    final current = _user;
+    if (current == null) {
+      throw Exception('User not logged in');
+    }
+    if (peerId.isEmpty || peerId == current.uid) {
+      throw ArgumentError('Cannot block self or empty user id');
+    }
+    if (current.blockedUsers.contains(peerId) == blocked) return;
+
+    try {
+      await firebaseService.database
+          .collection('users')
+          .doc(current.uid)
+          .update({
+        'blockedUsers': blocked
+            ? FieldValue.arrayUnion([peerId])
+            : FieldValue.arrayRemove([peerId]),
+      });
+      updateLocalUser(current.copyWith(
+        blockedUsers: blocked
+            ? [...current.blockedUsers, peerId]
+            : current.blockedUsers.where((id) => id != peerId).toList(),
+      ));
+    } catch (e, s) {
+      log.e('setUserBlocked failed', error: e, stackTrace: s);
+      rethrow;
+    }
   }
 
   Future<void> getUser(String uid) async {
